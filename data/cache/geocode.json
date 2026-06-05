@@ -1,0 +1,352 @@
+{
+  "Central Valley, NY": {
+    "lat": 41.33176,
+    "lng": -74.12098,
+    "src": "geonames"
+  },
+  "Acton, MA": {
+    "lat": 42.48509,
+    "lng": -71.43284,
+    "src": "geonames"
+  },
+  "Portland, OR": {
+    "lat": 45.52345,
+    "lng": -122.67621,
+    "src": "geonames"
+  },
+  "Winchester, MA": {
+    "lat": 42.45232,
+    "lng": -71.137,
+    "src": "geonames"
+  },
+  "Millbrae, CA": {
+    "lat": 37.59855,
+    "lng": -122.38719,
+    "src": "geonames"
+  },
+  "Canberra, Australia": {
+    "lat": -35.28346,
+    "lng": 149.12807,
+    "src": "geonames"
+  },
+  "Hopkinton, MA": {
+    "lat": 42.22871,
+    "lng": -71.52256,
+    "src": "geonames"
+  },
+  "Sheffield, England": {
+    "lat": 53.38297,
+    "lng": -1.4659,
+    "src": "geonames"
+  },
+  "Calgary, Alberta": {
+    "lat": 51.05011,
+    "lng": -114.08529,
+    "src": "geonames"
+  },
+  "Salisbury, CT": {
+    "lat": 35.67097,
+    "lng": -80.47423,
+    "src": "geonames"
+  },
+  "Lake Oswego, OR": {
+    "lat": 45.42067,
+    "lng": -122.67065,
+    "src": "geonames"
+  },
+  "San Diego, CA": {
+    "lat": 32.71571,
+    "lng": -117.16472,
+    "src": "geonames"
+  },
+  "Perkasie, PA": {
+    "lat": 40.37205,
+    "lng": -75.29268,
+    "src": "geonames"
+  },
+  "Grafton, MA": {
+    "lat": 42.20704,
+    "lng": -71.68562,
+    "src": "geonames"
+  },
+  "Brookline, MA": {
+    "lat": 42.33176,
+    "lng": -71.12116,
+    "src": "geonames"
+  },
+  "New Berlin, WI": {
+    "lat": 42.9764,
+    "lng": -88.10842,
+    "src": "geonames"
+  },
+  "Cohasset, MA": {
+    "lat": 42.24177,
+    "lng": -70.80365,
+    "src": "geonames"
+  },
+  "Olney, MD": {
+    "lat": 39.15316,
+    "lng": -77.06692,
+    "src": "geonames"
+  },
+  "Dedham, MA": {
+    "lat": 42.24177,
+    "lng": -71.16616,
+    "src": "geonames"
+  },
+  "Birmingham, AL": {
+    "lat": 33.52066,
+    "lng": -86.80249,
+    "src": "geonames"
+  },
+  "Meridian, ID": {
+    "lat": 43.61211,
+    "lng": -116.39151,
+    "src": "geonames"
+  },
+  "Downers Grove, IL": {
+    "lat": 41.80892,
+    "lng": -88.01117,
+    "src": "geonames"
+  },
+  "Palo Alto, CA": {
+    "lat": 37.44188,
+    "lng": -122.14302,
+    "src": "geonames"
+  },
+  "Colchester, Vermont": {
+    "lat": 51.88921,
+    "lng": 0.90421,
+    "src": "geonames"
+  },
+  "West Chester, PA": {
+    "lat": 39.96097,
+    "lng": -75.60804,
+    "src": "geonames"
+  },
+  "Greenville, NC": {
+    "lat": 35.61266,
+    "lng": -77.36635,
+    "src": "geonames"
+  },
+  "Landenberg, PA": {
+    "lat": 39.77733,
+    "lng": -75.77133,
+    "src": "geonames"
+  },
+  "Easton, CT": {
+    "lat": 41.25287,
+    "lng": -73.29734,
+    "src": "geonames"
+  },
+  "Southwest Harbor, ME": {
+    "lat": 44.2797546,
+    "lng": -68.3259069,
+    "src": "nominatim"
+  },
+  "Waterbury Center, Vermont": {
+    "lat": 44.3786095,
+    "lng": -72.7193238,
+    "src": "nominatim"
+  },
+  "Courtice, Ontario": {
+    "lat": 43.9117719,
+    "lng": -78.7780464,
+    "src": "nominatim"
+  },
+  "Alsdorf, Germany": {
+    "lat": 50.87673,
+    "lng": 6.16399,
+    "src": "geonames"
+  },
+  "Wake Forest, NC": {
+    "lat": 35.97987,
+    "lng": -78.50972,
+    "src": "geonames"
+  },
+  "Edmonton, Canada": {
+    "lat": 53.55014,
+    "lng": -113.46871,
+    "src": "geonames"
+  },
+  "Redmond, WA": {
+    "lat": 47.67399,
+    "lng": -122.12151,
+    "src": "geonames"
+  },
+  "Drammen, Norway": {
+    "lat": 59.74389,
+    "lng": 10.20449,
+    "src": "geonames"
+  },
+  "Nottingham, England": {
+    "lat": 52.9536,
+    "lng": -1.15047,
+    "src": "geonames"
+  },
+  "Renton, WA": {
+    "lat": 47.48288,
+    "lng": -122.21707,
+    "src": "geonames"
+  },
+  "Apex, NC": {
+    "lat": 35.73265,
+    "lng": -78.85029,
+    "src": "geonames"
+  },
+  "Melbourne, Australia": {
+    "lat": -37.814,
+    "lng": 144.96332,
+    "src": "geonames"
+  },
+  "Turin, Italy": {
+    "lat": 45.07049,
+    "lng": 7.68682,
+    "src": "geonames"
+  },
+  "Vancouver, Canada": {
+    "lat": 49.24966,
+    "lng": -123.11934,
+    "src": "geonames"
+  },
+  "Guildford, England": {
+    "lat": 51.23536,
+    "lng": -0.57427,
+    "src": "geonames"
+  },
+  "Longwood, FL": {
+    "lat": 28.70305,
+    "lng": -81.3384,
+    "src": "geonames"
+  },
+  "San Benito, TX": {
+    "lat": 26.13258,
+    "lng": -97.6311,
+    "src": "geonames"
+  },
+  "Frankfurt, Germany": {
+    "lat": 50.1106444,
+    "lng": 8.6820917,
+    "src": "nominatim"
+  },
+  "Burlington, Vermont": {
+    "lat": 43.38621,
+    "lng": -79.83713,
+    "src": "geonames"
+  },
+  "Bailleau-Armenonville, France": {
+    "lat": 48.5307669,
+    "lng": 1.6352795,
+    "src": "nominatim"
+  },
+  "Cerritos, CA": {
+    "lat": 33.85835,
+    "lng": -118.06479,
+    "src": "geonames"
+  },
+  "Chelsea, Quebec": {
+    "lat": 51.48755,
+    "lng": -0.16936,
+    "src": "geonames"
+  },
+  "Windham, NH": {
+    "lat": 42.80064,
+    "lng": -71.30423,
+    "src": "geonames"
+  },
+  "Baerum, Norway": {
+    "lat": 59.9289639,
+    "lng": 10.4997108,
+    "src": "nominatim"
+  },
+  "Oslo, Norway": {
+    "lat": 59.91273,
+    "lng": 10.74609,
+    "src": "geonames"
+  },
+  "Brooklyn, NY": {
+    "lat": 40.6501,
+    "lng": -73.94958,
+    "src": "geonames"
+  },
+  "Dunstable, MA": {
+    "lat": 42.67509,
+    "lng": -71.48284,
+    "src": "geonames"
+  },
+  "Cambridge, MA": {
+    "lat": 42.3751,
+    "lng": -71.10561,
+    "src": "geonames"
+  },
+  "Berwyn, PA": {
+    "lat": 40.04483,
+    "lng": -75.43881,
+    "src": "geonames"
+  },
+  "Aix-en-Provence, France": {
+    "lat": 43.5283,
+    "lng": 5.44973,
+    "src": "geonames"
+  },
+  "Stonington, CT": {
+    "lat": 44.15619,
+    "lng": -68.66669,
+    "src": "geonames"
+  },
+  "Frisco, TX": {
+    "lat": 33.15067,
+    "lng": -96.82361,
+    "src": "geonames"
+  },
+  "Worcester, MA": {
+    "lat": 42.26259,
+    "lng": -71.80229,
+    "src": "geonames"
+  },
+  "London, England": {
+    "lat": 51.50853,
+    "lng": -0.12574,
+    "src": "geonames"
+  },
+  "Candiac, Quebec": {
+    "lat": 45.38338,
+    "lng": -73.51587,
+    "src": "geonames"
+  },
+  "Calais, Vermont": {
+    "lat": 50.95194,
+    "lng": 1.85635,
+    "src": "geonames"
+  },
+  "Centennial, CO": {
+    "lat": 39.57916,
+    "lng": -104.87692,
+    "src": "geonames"
+  },
+  "Cincinnati, OH": {
+    "lat": 39.12711,
+    "lng": -84.51439,
+    "src": "geonames"
+  },
+  "Ottawa, Canada": {
+    "lat": 45.41117,
+    "lng": -75.69812,
+    "src": "geonames"
+  },
+  "Port Orchard, WA": {
+    "lat": 47.54037,
+    "lng": -122.63625,
+    "src": "geonames"
+  },
+  "Mableton, GA": {
+    "lat": 33.81872,
+    "lng": -84.58243,
+    "src": "geonames"
+  },
+  "Milton Keynes, England": {
+    "lat": 52.04172,
+    "lng": -0.75583,
+    "src": "geonames"
+  }
+}

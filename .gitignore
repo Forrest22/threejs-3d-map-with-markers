@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Node / Vite
+web/node_modules/
+web/dist/
+
+# Large downloaded source datasets (regenerated locally)
+worldgen/sources/
+data/geonames/
+
+# OS
+.DS_Store

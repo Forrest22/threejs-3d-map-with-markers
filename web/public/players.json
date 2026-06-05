@@ -1,0 +1,606 @@
+{
+  "source_url": "https://vermontgreenfc.com/2026-roster-men/",
+  "generated_at": "2026-06-04T00:53:07.201585+00:00",
+  "locations": [
+    {
+      "hometown": "Burlington, Vermont",
+      "lat": 43.3862,
+      "lng": -79.8371,
+      "count": 2,
+      "players": [
+        {
+          "name": "Nash Barlow",
+          "number": "16",
+          "position": "M",
+          "college": "University of Vermont",
+          "photo_url": null
+        },
+        {
+          "name": "Karl Daly",
+          "number": "45",
+          "position": "D",
+          "college": "University of Vermont",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Edmonton, Canada",
+      "lat": 53.5501,
+      "lng": -113.4687,
+      "count": 2,
+      "players": [
+        {
+          "name": "Nikos Clarke-Tosczak",
+          "number": "3",
+          "position": "D",
+          "college": "University of Portland",
+          "photo_url": null
+        },
+        {
+          "name": "Victor Akoum",
+          "number": "43",
+          "position": "D",
+          "college": "Seattle University",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Aix-en-Provence, France",
+      "lat": 43.5283,
+      "lng": 5.4497,
+      "count": 1,
+      "players": [
+        {
+          "name": "Jeremi Abonnel",
+          "number": "28",
+          "position": "GK",
+          "college": "Saint Louis University",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Alsdorf, Germany",
+      "lat": 50.8767,
+      "lng": 6.164,
+      "count": 1,
+      "players": [
+        {
+          "name": "Niklas Herceg",
+          "number": "1",
+          "position": "GK",
+          "college": "University of Vermont",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Apex, NC",
+      "lat": 35.7326,
+      "lng": -78.8503,
+      "count": 1,
+      "players": [
+        {
+          "name": "Brendan Lambe",
+          "number": "8",
+          "position": "M",
+          "college": "University of Virginia",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Baerum, Norway",
+      "lat": 59.929,
+      "lng": 10.4997,
+      "count": 1,
+      "players": [
+        {
+          "name": "Trym Linberg",
+          "number": "22",
+          "position": "D",
+          "college": "UNC Greensboro",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Bailleau-Armenonville, France",
+      "lat": 48.5308,
+      "lng": 1.6353,
+      "count": 1,
+      "players": [
+        {
+          "name": "Jeremy Francou",
+          "number": "18",
+          "position": "F",
+          "college": "University of Missouri-Kansas City",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Berwyn, PA",
+      "lat": 40.0448,
+      "lng": -75.4388,
+      "count": 1,
+      "players": [
+        {
+          "name": "Ryan Zellefrow",
+          "number": "27",
+          "position": "M",
+          "college": "University of North Carolina",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Brooklyn, NY",
+      "lat": 40.6501,
+      "lng": -73.9496,
+      "count": 1,
+      "players": [
+        {
+          "name": "Andrea Di Blasio",
+          "number": "24",
+          "position": "F",
+          "college": "Boston University",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Calais, Vermont",
+      "lat": 50.9519,
+      "lng": 1.8563,
+      "count": 1,
+      "players": [
+        {
+          "name": "Brio Levitt",
+          "number": "34",
+          "position": "GK",
+          "college": "Lindenwood University",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Cambridge, MA",
+      "lat": 42.3751,
+      "lng": -71.1056,
+      "count": 1,
+      "players": [
+        {
+          "name": "Andrew Millar",
+          "number": "26",
+          "position": "M",
+          "college": "Northwestern",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Candiac, Quebec",
+      "lat": 45.3834,
+      "lng": -73.5159,
+      "count": 1,
+      "players": [
+        {
+          "name": "Leon Brody",
+          "number": "33",
+          "position": "GK",
+          "college": "Middlebury College",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Centennial, CO",
+      "lat": 39.5792,
+      "lng": -104.8769,
+      "count": 1,
+      "players": [
+        {
+          "name": "Connor Miller",
+          "number": "35",
+          "position": "M",
+          "college": "Cornell University",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Cerritos, CA",
+      "lat": 33.8584,
+      "lng": -118.0648,
+      "count": 1,
+      "players": [
+        {
+          "name": "Shakir Nixon",
+          "number": "19",
+          "position": "D",
+          "college": "UCLA",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Chelsea, Quebec",
+      "lat": 51.4875,
+      "lng": -0.1694,
+      "count": 1,
+      "players": [
+        {
+          "name": "Antoine Coupland",
+          "number": "20",
+          "position": "F",
+          "college": "University of Maryland",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Cincinnati, OH",
+      "lat": 39.1271,
+      "lng": -84.5144,
+      "count": 1,
+      "players": [
+        {
+          "name": "Nicholas McHenry",
+          "number": "41",
+          "position": "D",
+          "college": "Indiana University",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Drammen, Norway",
+      "lat": 59.7439,
+      "lng": 10.2045,
+      "count": 1,
+      "players": [
+        {
+          "name": "Sebastian Pop",
+          "number": "5",
+          "position": "D",
+          "college": "University of Virginia",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Dunstable, MA",
+      "lat": 42.6751,
+      "lng": -71.4828,
+      "count": 1,
+      "players": [
+        {
+          "name": "Ryan Carney",
+          "number": "25",
+          "position": "GK",
+          "college": "Providence College",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Frankfurt, Germany",
+      "lat": 50.1106,
+      "lng": 8.6821,
+      "count": 1,
+      "players": [
+        {
+          "name": "Nicolas Loebus",
+          "number": "15",
+          "position": "M",
+          "college": "University of North Carolina",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Frisco, TX",
+      "lat": 33.1507,
+      "lng": -96.8236,
+      "count": 1,
+      "players": [
+        {
+          "name": "Seth Wilson",
+          "number": "30",
+          "position": "GK",
+          "college": "UNC Greensboro",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Guildford, England",
+      "lat": 51.2354,
+      "lng": -0.5743,
+      "count": 1,
+      "players": [
+        {
+          "name": "Tyler Caton",
+          "number": "12",
+          "position": "M",
+          "college": "North Carolina State",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "London, England",
+      "lat": 51.5085,
+      "lng": -0.1257,
+      "count": 1,
+      "players": [
+        {
+          "name": "Halim Bangura",
+          "number": "32",
+          "position": "M",
+          "college": "University of Vermont",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Longwood, FL",
+      "lat": 28.7031,
+      "lng": -81.3384,
+      "count": 1,
+      "players": [
+        {
+          "name": "Aidan Godinho",
+          "number": "13",
+          "position": "M",
+          "college": "Georgetown University",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Mableton, GA",
+      "lat": 33.8187,
+      "lng": -84.5824,
+      "count": 1,
+      "players": [
+        {
+          "name": "Efe Aror",
+          "number": "77",
+          "position": "M",
+          "college": "University of Portland",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Melbourne, Australia",
+      "lat": -37.814,
+      "lng": 144.9633,
+      "count": 1,
+      "players": [
+        {
+          "name": "Mitch Baker",
+          "number": "9",
+          "position": "F",
+          "college": "Georgetown University",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Milton Keynes, England",
+      "lat": 52.0417,
+      "lng": -0.7558,
+      "count": 1,
+      "players": [
+        {
+          "name": "Arnold Matshazi",
+          "number": "99",
+          "position": "F",
+          "college": "University of Virginia",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Nottingham, England",
+      "lat": 52.9536,
+      "lng": -1.1505,
+      "count": 1,
+      "players": [
+        {
+          "name": "Riley Moloney",
+          "number": "6",
+          "position": "D",
+          "college": "North Carolina State",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Oslo, Norway",
+      "lat": 59.9127,
+      "lng": 10.7461,
+      "count": 1,
+      "players": [
+        {
+          "name": "Martin Bakken",
+          "number": "23",
+          "position": "M",
+          "college": "Clemson University",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Ottawa, Canada",
+      "lat": 45.4112,
+      "lng": -75.6981,
+      "count": 1,
+      "players": [
+        {
+          "name": "Amadou Kone",
+          "number": "42",
+          "position": "F",
+          "college": "Penn State",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Port Orchard, WA",
+      "lat": 47.5404,
+      "lng": -122.6363,
+      "count": 1,
+      "players": [
+        {
+          "name": "Gabriel Fernandez",
+          "number": "44",
+          "position": "D",
+          "college": "University of Washington",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Redmond, WA",
+      "lat": 47.674,
+      "lng": -122.1215,
+      "count": 1,
+      "players": [
+        {
+          "name": "Egor Akulov",
+          "number": "4",
+          "position": "D",
+          "college": "University of Washington",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Renton, WA",
+      "lat": 47.4829,
+      "lng": -122.2171,
+      "count": 1,
+      "players": [
+        {
+          "name": "Alex Hall",
+          "number": "7",
+          "position": "M",
+          "college": "University of Washington",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "San Benito, TX",
+      "lat": 26.1326,
+      "lng": -97.6311,
+      "count": 1,
+      "players": [
+        {
+          "name": "Diego Rosas",
+          "number": "14",
+          "position": "F",
+          "college": "University of Portland",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Stonington, CT",
+      "lat": 44.1562,
+      "lng": -68.6667,
+      "count": 1,
+      "players": [
+        {
+          "name": "Will Sawin",
+          "number": "29",
+          "position": "M",
+          "college": "Middlebury College",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Turin, Italy",
+      "lat": 45.0705,
+      "lng": 7.6868,
+      "count": 1,
+      "players": [
+        {
+          "name": "Joseph Umberto Picotto",
+          "number": "10",
+          "position": "M",
+          "college": "University of Maryland",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Vancouver, Canada",
+      "lat": 49.2497,
+      "lng": -123.1193,
+      "count": 1,
+      "players": [
+        {
+          "name": "David Ajagbe",
+          "number": "11",
+          "position": "F",
+          "college": "University of Portland",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Wake Forest, NC",
+      "lat": 35.9799,
+      "lng": -78.5097,
+      "count": 1,
+      "players": [
+        {
+          "name": "Brandon Marshall",
+          "number": "2",
+          "position": "D",
+          "college": "Providence College",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Windham, NH",
+      "lat": 42.8006,
+      "lng": -71.3042,
+      "count": 1,
+      "players": [
+        {
+          "name": "Marco Dos Santos",
+          "number": "21",
+          "position": "D",
+          "college": "University of Virginia",
+          "photo_url": null
+        }
+      ]
+    },
+    {
+      "hometown": "Worcester, MA",
+      "lat": 42.2626,
+      "lng": -71.8023,
+      "count": 1,
+      "players": [
+        {
+          "name": "Samson Kpardeh",
+          "number": "31",
+          "position": "F",
+          "college": "Liberty University",
+          "photo_url": null
+        }
+      ]
+    }
+  ],
+  "unresolved": []
+}
