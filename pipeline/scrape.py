@@ -2,7 +2,7 @@
 
 import requests
 from bs4 import BeautifulSoup
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 COLUMN_MAP = {
     "column-1": "name",
@@ -49,8 +49,14 @@ def scrape(url: str, timeout: int = 30) -> list[dict]:
 
 
 def _extract_photo(name_cell, page_url: str) -> str | None:
-    """Best-effort: pull a photo URL from an <img> inside the name cell, or None."""
+    """Best-effort: pull a photo URL from an <img> inside the name cell, or None.
+
+    Only http/https URLs are returned; javascript:, data:, and other schemes are
+    rejected here so they never reach players.json.
+    """
     img = name_cell.find("img")
     if img and img.get("src"):
-        return urljoin(page_url, img["src"])
+        resolved = urljoin(page_url, img["src"])
+        if urlparse(resolved).scheme in ("http", "https"):
+            return resolved
     return None

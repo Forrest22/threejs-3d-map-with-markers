@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { latLngToVec3, GLOBE_RADIUS } from '../lib/geo';
 
-const MARKER_ABOVE = 0.17; // above the land top (EXTRUDE=0.12) with clearance
+const MARKER_ABOVE = 0.10; // above the land top (EXTRUDE=0.05) with clearance
 const MARKER_BASE_SIZE = 0.028;
 
 export interface Player {

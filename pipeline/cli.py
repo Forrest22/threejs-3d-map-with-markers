@@ -4,25 +4,31 @@ import argparse
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 from .scrape import scrape
 from .geocode import Geocoder
 from .aggregate import aggregate
 
-OUT_FILE = Path(__file__).parent.parent / "web" / "public" / "players.json"
+REPO_ROOT = Path(__file__).parent.parent
+OUT_FILE = REPO_ROOT / "web" / "public" / "players.json"
 
 
 def main():
     parser = argparse.ArgumentParser(description="Scrape roster and geocode hometowns.")
     parser.add_argument("--url", required=True, help="URL of the page with the TablePress roster table")
     parser.add_argument("--out", default=str(OUT_FILE), help="Output path for players.json")
+    parser.add_argument("--nominatim-email", default="", help="Contact email for Nominatim User-Agent (OSM policy)")
     args = parser.parse_args()
+
+    if (scheme := urlparse(args.url).scheme) not in ("http", "https"):
+        parser.error(f"--url must be an http or https URL, got: {scheme!r}")
 
     print(f"Scraping {args.url} ...")
     players = scrape(args.url)
     print(f"  {len(players)} players found")
 
-    geocoder = Geocoder()
+    geocoder = Geocoder(contact_email=args.nominatim_email)
     locations, unresolved = aggregate(players, geocoder)
     geocoder.save_cache()
 
@@ -33,7 +39,9 @@ def main():
         "unresolved": unresolved,
     }
 
-    out_path = Path(args.out)
+    out_path = Path(args.out).resolve()
+    if not out_path.is_relative_to(REPO_ROOT.resolve()):
+        print(f"Warning: --out is outside the project directory ({out_path})", flush=True)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(output, indent=2, ensure_ascii=False))
 

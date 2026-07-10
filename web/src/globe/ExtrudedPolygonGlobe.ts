@@ -3,7 +3,7 @@ import earcut from 'earcut';
 import { latLngToVec3, GLOBE_RADIUS } from '../lib/geo';
 import type { GlobeBuilder, GeoFeatureCollection } from './GlobeBuilder';
 
-const EXTRUDE = 0.12;      // land top at radius 1.12
+const EXTRUDE = 0.05;      // land top at radius 1.05
 const WALL_BOTTOM = 0.96;  // wall base — matches ocean sphere radius in main.ts
 
 export class ExtrudedPolygonGlobe implements GlobeBuilder {

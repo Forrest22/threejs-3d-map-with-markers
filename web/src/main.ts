@@ -30,11 +30,13 @@ scene.add(new THREE.AmbientLight(0x8899bb, 0.6));
 
 const sun = new THREE.DirectionalLight(0xffffff, 1.4);
 sun.position.set(3, 4, 3);
-scene.add(sun);
+camera.add(sun);
 
 const fill = new THREE.DirectionalLight(0x3355aa, 0.3);
 fill.position.set(-3, -2, -3);
-scene.add(fill);
+camera.add(fill);
+
+scene.add(camera);
 
 // ── Ocean sphere ─────────────────────────────────────────────────────────────
 
@@ -85,11 +87,31 @@ const panel = document.getElementById('panel')!;
 const panelContent = document.getElementById('panel-content')!;
 document.getElementById('panel-close')!.addEventListener('click', hidePanel);
 
+/** Escape untrusted strings before insertion into innerHTML. */
+function escapeHtml(s: unknown): string {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/** Allow only http/https photo URLs; reject javascript:, data:, etc. */
+function isSafePhotoUrl(url: string): boolean {
+  try {
+    const { protocol } = new URL(url);
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 function showPanel(loc: Location) {
   const count = loc.count;
   panelContent.innerHTML = `
     <div class="panel-location">
-      ${loc.hometown} &mdash; ${count} player${count !== 1 ? 's' : ''}
+      ${escapeHtml(loc.hometown)} &mdash; ${escapeHtml(count)} player${count !== 1 ? 's' : ''}
     </div>
     ${loc.players.map(playerCard).join('')}
   `;
@@ -101,17 +123,18 @@ function hidePanel() {
 }
 
 function playerCard(p: { name: string; number: string; position: string; college: string; photo_url: string | null }) {
-  const photo = p.photo_url
-    ? `<img class="player-photo" src="${p.photo_url}" alt="${p.name}" />`
+  const safeName = escapeHtml(p.name);
+  const photo = p.photo_url && isSafePhotoUrl(p.photo_url)
+    ? `<img class="player-photo" src="${escapeHtml(p.photo_url)}" alt="${safeName}" />`
     : `<div class="player-photo-placeholder">👤</div>`;
 
   return `
     <div class="player-card">
       ${photo}
       <div class="player-info">
-        <div class="player-name">${p.name}</div>
-        <div class="player-meta">#${p.number} &middot; ${p.position}</div>
-        <div class="player-college">${p.college}</div>
+        <div class="player-name">${safeName}</div>
+        <div class="player-meta">#${escapeHtml(p.number)} &middot; ${escapeHtml(p.position)}</div>
+        <div class="player-college">${escapeHtml(p.college)}</div>
       </div>
     </div>
   `;

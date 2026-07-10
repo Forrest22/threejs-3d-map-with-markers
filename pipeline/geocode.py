@@ -26,7 +26,6 @@ GEONAMES_DIR = DATA_DIR / "geonames"
 CACHE_FILE = DATA_DIR / "cache" / "geocode.json"
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
-NOMINATIM_USER_AGENT = "maptonav/1.0 (forforr@gmail.com)"
 NOMINATIM_MIN_INTERVAL = 1.1  # seconds between requests (OSM policy: max 1/s)
 
 US_STATES = {
@@ -60,7 +59,8 @@ class Geocoder:
     to disk so subsequent runs make zero network calls for known locations.
     """
 
-    def __init__(self):
+    def __init__(self, contact_email: str = ""):
+        self._user_agent = f"maptonav/1.0 ({contact_email})" if contact_email else "maptonav/1.0"
         # Cache stores either (lat, lng, src) tuples for resolved entries,
         # or None for hometowns fully exhausted (tried Nominatim and failed).
         # Unresolved-offline-only are NOT stored as None — they stay absent
@@ -256,7 +256,7 @@ def _lookup_nominatim(geo: Geocoder, hometown: str) -> tuple[float, float] | Non
         resp = requests.get(
             NOMINATIM_URL,
             params={"q": hometown, "format": "json", "limit": 1},
-            headers={"User-Agent": NOMINATIM_USER_AGENT},
+            headers={"User-Agent": self._user_agent},
             timeout=10,
         )
         geo._last_nominatim_ts = time.monotonic()
