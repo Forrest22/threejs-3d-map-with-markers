@@ -17,7 +17,7 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements.txt
       - run: pip install -e ".[dev]"
-      - run: pytest
+      - run: pytest || [ $? = 5 ]  # exit 5 = no tests collected yet; not a failure
 
   audit-py:
     name: Python dep audit
