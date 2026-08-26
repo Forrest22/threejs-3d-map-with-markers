@@ -3,14 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Roster Map</title>
+    <title>Vermont Green FC — Roster Globe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <canvas id="globe-canvas"></canvas>
-    <div id="panel" class="panel hidden">
-      <button id="panel-close" class="panel-close">×</button>
-      <div id="panel-content" class="panel-content"></div>
+    <div id="app">
+      <canvas id="globe-canvas"></canvas>
+      <aside id="panel">
+        <header class="panel-header">
+          <h1>Vermont Green FC</h1>
+          <p class="panel-subtitle">Where the roster comes from</p>
+          <select id="team-filter" aria-label="Filter by team">
+            <option value="all">All teams</option>
+            <option value="men">Men's</option>
+            <option value="women">Women's</option>
+          </select>
+        </header>
+        <button id="panel-close" class="panel-close hidden" aria-label="Back to overview">×</button>
+        <div id="panel-content" class="panel-content"></div>
+        <footer class="panel-footer">
+          Unofficial fan project — not affiliated with Vermont Green FC. Roster &amp; photos courtesy
+          of <a href="https://vermontgreenfc.com/roster/" target="_blank" rel="noopener">vermontgreenfc.com</a>.
+        </footer>
+      </aside>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

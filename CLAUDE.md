@@ -71,17 +71,38 @@ npm run build                           # static bundle → web/dist (what GitHu
 
 ```json
 {
-  "source_url": "…", "generated_at": "<iso8601>",
+  "source_url": "…", "sources": {"men": "…", "women": "…"}, "generated_at": "<iso8601>",
   "locations": [
     { "hometown": "Tampa, FL", "lat": 27.95, "lng": -82.46, "count": 2,
-      "players": [ {"name":"…","number":"12","position":"QB","college":"…","photo_url": null} ] }
+      "players": [ {"name":"…","number":"12","position":"QB","college":"…",
+                    "photo_url": null, "team": "men", "photo": "photos/men/nash-barlow.jpg"} ] }
   ],
-  "unresolved": [ {"name":"…","hometown":"…"} ]
+  "unresolved": [ {"name":"…","hometown":"…","team": "men"} ]
 }
 ```
+
+`team` and `photo` are nullable — the general `--url` pipeline (below) doesn't populate them.
+`photo` is a repo-relative path under `web/public/photos/`, resolved through `import.meta.env.BASE_URL`
+on the frontend; `photo_url` is a remote URL scraped from the source page's name-cell `<img>`, when
+present. `sources` only appears when a run has more than one source page (see below); otherwise
+`source_url` alone is authoritative.
 
 ## Scrape source notes
 
 Target roster tables are TablePress/DataTables: `table.tablepress` → `tbody tr.row-*` →
 `td.column-1` Name, `td.column-2` Number, `td.column-3` Position, `td.column-4` Hometown,
 `td.column-5` College. The column→field mapping is config so other sources can be added.
+
+### Vermont Green FC extraction
+
+`pipeline/extract_vermont_green.py` is a purpose-built variant of the pipeline above, not part of
+the general `--url` flow. Two things are specific to this source:
+
+- **Photos live outside the roster table**, in a separate card grid keyed by jersey number
+  (`h3.t-entry-title` reads `"28. Zach Barrett"`). The join is on jersey number — names alone are
+  unreliable (e.g. table `"Nicholas Christoffersen"` vs. card `"Nick Christoffersen"`) — guarded by
+  a normalized surname check so a stale/reused number can't silently attach the wrong photo.
+- **Input is a locally-saved page**, not a live fetch. `vermontgreenfc.com` returns 403 to
+  automated requests, so each roster page must be saved via Chrome's "Save As → Webpage, Complete"
+  into `data/vermont-green/` (gitignored — see `.gitignore`) before running the script. The saved
+  `_files/` bundles are extraction input only; nothing under `data/vermont-green/` is committed.

@@ -17,7 +17,11 @@ def aggregate(players: list[dict], geocoder: Geocoder) -> tuple[list[dict], list
         coords = geocoder.resolve(hometown)
 
         if coords is None:
-            unresolved.append({"name": player.get("name", ""), "hometown": hometown})
+            unresolved.append({
+                "name": player.get("name", ""),
+                "hometown": hometown,
+                "team": player.get("team"),
+            })
             continue
 
         # Round to 4 decimal places (~11 m precision) as bucket key
@@ -39,6 +43,8 @@ def aggregate(players: list[dict], geocoder: Geocoder) -> tuple[list[dict], list
             "position": player.get("position", ""),
             "college": player.get("college", ""),
             "photo_url": player.get("photo_url"),
+            "team": player.get("team"),
+            "photo": player.get("photo"),
         })
 
     locations = sorted(buckets.values(), key=lambda loc: (-loc["count"], loc["hometown"]))

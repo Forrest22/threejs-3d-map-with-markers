@@ -1,15 +1,46 @@
 import * as THREE from 'three';
 import earcut from 'earcut';
 import { latLngToVec3, GLOBE_RADIUS, OCEAN_RADIUS } from '../lib/geo';
-import type { GlobeBuilder, GeoFeatureCollection } from './GlobeBuilder';
+import type { GlobeBuilder, GeoFeatureCollection, ElevationGrid } from './GlobeBuilder';
 
-const EXTRUDE = 0.01;      // land top at radius 1.01
-const CAP_RADIUS = 0.98;   // solid underside — above the ocean (0.95) so top-surface cracks
-                            // (T-junctions from adaptive subdivision) reveal land, not ocean
+// Target facet size — every land triangle subdivides down until its longest edge
+// is at or below this. Vermont ≈ 24,000 km² → equilateral edge ≈ 235 km. Tunable:
+// raise it for chunkier facets (fewer triangles), lower it for finer ones.
+export const FACET_EDGE_KM = 235;
+const EARTH_RADIUS_KM = 6371;
+const FACET_EDGE_DEG = (FACET_EDGE_KM / EARTH_RADIUS_KM) * (180 / Math.PI); // ≈ 2.12°
+const MAX_DEPTH = 6; // enough to bring a 60° source triangle down to FACET_EDGE_DEG
+
+const BASE_EXTRUDE = 0.01; // flat baseline for all land — sea-level or unknown elevation
+const CAP_RADIUS = 0.98;   // solid underside — above the ocean (0.95) so gaps in the top
+                            // surface (subdivision T-junctions, or now elevation steps
+                            // between differently-elevated neighbors) reveal land, not ocean
 const WALL_BOTTOM = 0.93;  // wall base — below ocean sphere (0.95) so walls tuck under water
 
+const EARTH_RADIUS_M = 6_371_000;
+// Real elevation is a tiny fraction of Earth's radius (Everest is ~0.14% of it), so this
+// needs genuine visual exaggeration to read at low-poly scale — there's no "correct" value,
+// only one tuned by eye. ~29 puts Everest (~8,848m) at roughly +0.04 radius units above the
+// flat baseline, comparable in scale to BASE_EXTRUDE itself.
+const ELEVATION_EXAGGERATION = 29;
+
+function elevationBump(demMeters: number): number {
+  return (Math.max(0, demMeters) / EARTH_RADIUS_M) * ELEVATION_EXAGGERATION;
+}
+
+/** Nearest-cell lookup into the baked elevation grid. Missing cells (e.g. a
+ * coastline triangle whose centroid rounds just past the grid's land cells)
+ * and a missing grid entirely both fall back to sea level — the same flat
+ * baseline every land triangle used before elevation existed. */
+function lookupElevationMeters(elevation: ElevationGrid | undefined, lng: number, lat: number): number {
+  if (!elevation) return 0;
+  const cellLat = Math.floor(lat / elevation.cellSizeDeg);
+  const cellLng = Math.floor(lng / elevation.cellSizeDeg);
+  return elevation.cells[`${cellLat},${cellLng}`] ?? 0;
+}
+
 export class ExtrudedPolygonGlobe implements GlobeBuilder {
-  build(worldGeoJSON: GeoFeatureCollection): THREE.Group {
+  build(worldGeoJSON: GeoFeatureCollection, elevation?: ElevationGrid): THREE.Group {
     const group = new THREE.Group();
 
     const landMaterial = new THREE.MeshLambertMaterial({
@@ -35,7 +66,7 @@ export class ExtrudedPolygonGlobe implements GlobeBuilder {
           : geom.coordinates;
 
       for (const rings of polys) {
-        appendPolygon(rings, landPositions, wallPositions);
+        appendPolygon(rings, landPositions, wallPositions, elevation);
       }
     }
 
@@ -52,6 +83,7 @@ function appendPolygon(
   rings: number[][][],
   landOut: number[],
   wallOut: number[],
+  elevation: ElevationGrid | undefined,
 ) {
   // Flatten rings for earcut: outer ring + holes
   const flat: number[] = [];
@@ -77,28 +109,41 @@ function appendPolygon(
 
   const n = flat.length / 2;
 
-  // Precompute top (extruded) sphere positions for each vertex
+  // Wall-top vertices follow the same elevation as the top surface at the coastline —
+  // otherwise a mountainous coast (e.g. Norway's fjords) would show a flat wall ring
+  // sitting visibly below the elevated interior surface right next to it.
   const tops: THREE.Vector3[] = new Array(n);
   for (let i = 0; i < n; i++) {
-    tops[i] = latLngToVec3(flat[i * 2 + 1], flat[i * 2], GLOBE_RADIUS + EXTRUDE);
+    const lng = flat[i * 2];
+    const lat = flat[i * 2 + 1];
+    const radius = GLOBE_RADIUS + BASE_EXTRUDE + elevationBump(lookupElevationMeters(elevation, lng, lat));
+    tops[i] = latLngToVec3(lat, lng, radius);
   }
 
   // Top face triangles — subdivided in lng/lat so large interior tris hug the sphere
-  // instead of cutting through it and revealing what's underneath.
+  // instead of cutting through it and revealing what's underneath. Each final (leaf)
+  // triangle gets a single elevation-derived radius shared by all three corners — a
+  // flat plane per facet, matching the low-poly faceted look everywhere else on the globe.
   //
   // Adjacent triangles subdivide independently (by their own edge lengths), so a big
-  // triangle next to a small one can leave a T-junction crack between them. Rather than
-  // stitching edges, we back the top surface with a solid underside (the cap, below) so
-  // any such crack reveals land instead of ocean/void.
-  const topRadius = GLOBE_RADIUS + EXTRUDE;
+  // triangle next to a small one can leave a T-junction crack between them — and now
+  // that elevation varies per triangle, neighbors can also sit at different heights,
+  // opening a similar gap along every interior elevation step. Rather than stitching
+  // edges or building interior walls, we back the top surface with a solid underside
+  // (the cap, below) so any such gap reveals land instead of ocean/void — one mitigation
+  // covering both cases.
+  const topRadiusAt = (lng: number, lat: number) =>
+    GLOBE_RADIUS + BASE_EXTRUDE + elevationBump(lookupElevationMeters(elevation, lng, lat));
+
   for (let i = 0; i < indices.length; i += 3) {
     const ia = indices[i], ib = indices[i + 1], ic = indices[i + 2];
     const pa: [number, number] = [flat[ia * 2], flat[ia * 2 + 1]];
     const pb: [number, number] = [flat[ib * 2], flat[ib * 2 + 1]];
     const pc: [number, number] = [flat[ic * 2], flat[ic * 2 + 1]];
-    subdivideTriangle(pa, pb, pc, topRadius, TOP_EDGE_THRESHOLD, landOut);
-    // Cap: same winding (outward-facing normal) so it lights correctly under flatShading.
-    subdivideTriangle(pa, pb, pc, CAP_RADIUS, CAP_EDGE_THRESHOLD, landOut);
+    subdivideTriangle(pa, pb, pc, topRadiusAt, FACET_EDGE_DEG, landOut);
+    // Cap: fixed radius regardless of elevation — same winding (outward-facing
+    // normal) so it lights correctly under flatShading.
+    subdivideTriangle(pa, pb, pc, CAP_RADIUS, FACET_EDGE_DEG, landOut);
   }
 
   // Side walls along the outer ring only
@@ -116,39 +161,29 @@ function appendPolygon(
   }
 }
 
-// Recursively splits a lng/lat triangle until each piece's longest edge is
-// under `threshold` degrees, then projects the final vertices onto the
-// sphere at `radius` and appends them to `out`.
-//
-// The threshold isn't arbitrary: a flat triangle spanning a wide chord dips
-// below the sphere at its middle (the "sagitta"). We only need to subdivide
-// enough that this dip stays above the surface below it — anything finer just
-// smooths away the low-poly faceting that gives the globe its terrain look.
-// sagittaThreshold() computes the max edge span (in degrees) that keeps a
-// triangle's dip above `floorRadius`, for a surface sitting at `radius`.
-function sagittaThreshold(radius: number, floorRadius: number): number {
-  const safeSagitta = (radius - floorRadius) * 0.85; // 85% of the gap, for margin
-  return 2 * Math.acos(1 - safeSagitta / radius) * (180 / Math.PI);
-}
+/** Either a fixed radius (the cap) or a function of the leaf triangle's centroid
+ * (the top surface, so elevation can vary per facet). */
+type RadiusSource = number | ((lng: number, lat: number) => number);
 
-const TOP_RADIUS = GLOBE_RADIUS + EXTRUDE;
-const TOP_EDGE_THRESHOLD = sagittaThreshold(TOP_RADIUS, OCEAN_RADIUS);
-// The cap sits closer to the ocean than the top does, so it needs finer subdivision
-// to keep its own dip from poking through.
-const CAP_EDGE_THRESHOLD = sagittaThreshold(CAP_RADIUS, OCEAN_RADIUS);
-const MAX_DEPTH = 6;
-
+// Recursively splits a lng/lat triangle until each piece's longest edge is under
+// `thresholdDeg`, then projects the final vertices onto the sphere and appends them
+// to `out`. All three corners of one leaf triangle resolve to the same radius —
+// see the RadiusSource comment above.
 function subdivideTriangle(
   a: [number, number],
   b: [number, number],
   c: [number, number],
-  radius: number,
-  threshold: number,
+  radiusSource: RadiusSource,
+  thresholdDeg: number,
   out: number[],
   depth = 0,
 ) {
   const longestEdge = Math.max(edgeLength(a, b), edgeLength(b, c), edgeLength(c, a));
-  if (depth >= MAX_DEPTH || longestEdge < threshold) {
+  if (depth >= MAX_DEPTH || longestEdge < thresholdDeg) {
+    const radius =
+      typeof radiusSource === 'function'
+        ? radiusSource((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3)
+        : radiusSource;
     const va = latLngToVec3(a[1], a[0], radius);
     const vb = latLngToVec3(b[1], b[0], radius);
     const vc = latLngToVec3(c[1], c[0], radius);
@@ -159,14 +194,20 @@ function subdivideTriangle(
   const ab = midpoint(a, b);
   const bc = midpoint(b, c);
   const ca = midpoint(c, a);
-  subdivideTriangle(a, ab, ca, radius, threshold, out, depth + 1);
-  subdivideTriangle(ab, b, bc, radius, threshold, out, depth + 1);
-  subdivideTriangle(ca, bc, c, radius, threshold, out, depth + 1);
-  subdivideTriangle(ab, bc, ca, radius, threshold, out, depth + 1);
+  subdivideTriangle(a, ab, ca, radiusSource, thresholdDeg, out, depth + 1);
+  subdivideTriangle(ab, b, bc, radiusSource, thresholdDeg, out, depth + 1);
+  subdivideTriangle(ca, bc, c, radiusSource, thresholdDeg, out, depth + 1);
+  subdivideTriangle(ab, bc, ca, radiusSource, thresholdDeg, out, depth + 1);
 }
 
+// True angular distance in degrees between two lng/lat points on the sphere — not
+// flat Δlng/Δlat, which is wrong away from the equator (at 80°N a degree of longitude
+// is ~19km, not ~111km) and would badly over-subdivide near the poles.
 function edgeLength(p: [number, number], q: [number, number]): number {
-  return Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const vp = latLngToVec3(p[1], p[0], 1);
+  const vq = latLngToVec3(q[1], q[0], 1);
+  const dot = THREE.MathUtils.clamp(vp.dot(vq), -1, 1);
+  return Math.acos(dot) * (180 / Math.PI);
 }
 
 function midpoint(p: [number, number], q: [number, number]): [number, number] {

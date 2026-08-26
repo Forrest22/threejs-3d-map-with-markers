@@ -1,3 +1,18 @@
+:root {
+  /* Vermont Green FC brand tokens — see the plan doc for how each was verified.
+     Note: the club's real site is light (cream body); this page deliberately
+     inverts that (dark background, cream text) since a dark scene suits a 3D
+     globe on canvas far better than a white one. */
+  --vg-green: #00ba42;
+  --vg-forest: #194034;
+  --vg-ink: #0c201a;
+  --vg-cream: #fef8eb;
+  --vg-gold: #fce200;
+
+  --panel-width: 400px;
+  --font-body: 'Poppins', Futura, 'Trebuchet MS', Arial, sans-serif;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -5,71 +20,134 @@
 }
 
 body {
-  background: #050a14;
+  background: var(--vg-ink);
   overflow: hidden;
-  font-family: system-ui, -apple-system, sans-serif;
-  color: #e8eaf0;
+  font-family: var(--font-body);
+  color: var(--vg-cream);
 }
 
-#globe-canvas {
-  display: block;
+#app {
+  display: grid;
+  grid-template-columns: 1fr var(--panel-width);
   width: 100vw;
   height: 100vh;
 }
 
-.panel {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  width: 300px;
-  max-height: calc(100vh - 40px);
-  background: rgba(5, 10, 20, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  backdrop-filter: blur(12px);
-  overflow-y: auto;
-  z-index: 100;
+#globe-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.panel.hidden {
-  display: none;
+#panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: rgba(12, 32, 26, 0.92);
+  border-left: 1px solid rgba(254, 248, 235, 0.1);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+}
+
+.panel-header {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid rgba(254, 248, 235, 0.1);
+  flex-shrink: 0;
+}
+
+.panel-header h1 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.panel-subtitle {
+  font-size: 12px;
+  color: var(--vg-cream);
+  opacity: 0.6;
+  margin-top: 2px;
+  margin-bottom: 14px;
+}
+
+#team-filter {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  padding: 9px 32px 9px 12px;
+  background-color: rgba(254, 248, 235, 0.06);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2300ba42' stroke-width='1.5' fill='none' fill-rule='evenodd'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  border: 1px solid rgba(254, 248, 235, 0.15);
+  border-radius: 8px;
+  color: var(--vg-cream);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+#team-filter:focus {
+  outline: none;
+  border-color: var(--vg-green);
 }
 
 .panel-close {
   position: absolute;
-  top: 10px;
-  right: 12px;
+  top: 16px;
+  right: 16px;
   background: none;
   border: none;
-  color: #8892a0;
+  color: var(--vg-cream);
+  opacity: 0.6;
   font-size: 22px;
   cursor: pointer;
   line-height: 1;
   padding: 2px 6px;
+  z-index: 1;
 }
 
 .panel-close:hover {
-  color: #fff;
+  opacity: 1;
+}
+
+.panel-close.hidden {
+  display: none;
 }
 
 .panel-content {
-  padding: 16px;
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+
+.panel-summary {
+  font-size: 13px;
+  color: var(--vg-cream);
+  opacity: 0.75;
+  line-height: 1.6;
+}
+
+.panel-summary strong {
+  color: var(--vg-gold);
+  opacity: 1;
 }
 
 .panel-location {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #8892a0;
+  color: var(--vg-cream);
+  opacity: 0.6;
   margin-bottom: 12px;
-  padding-right: 24px;
 }
 
 .player-card {
   display: flex;
   gap: 12px;
   padding: 10px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(254, 248, 235, 0.08);
 }
 
 .player-card:last-child {
@@ -88,13 +166,13 @@ body {
   width: 56px;
   height: 56px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(254, 248, 235, 0.06);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 22px;
   flex-shrink: 0;
-  color: #8892a0;
+  opacity: 0.6;
 }
 
 .player-info {
@@ -102,20 +180,52 @@ body {
   flex-direction: column;
   gap: 3px;
   justify-content: center;
+  min-width: 0;
 }
 
 .player-name {
   font-size: 14px;
   font-weight: 600;
-  color: #fff;
+  color: var(--vg-cream);
 }
 
 .player-meta {
   font-size: 12px;
-  color: #8892a0;
+  color: var(--vg-cream);
+  opacity: 0.65;
 }
 
 .player-college {
   font-size: 11px;
-  color: #5a6370;
+  color: var(--vg-cream);
+  opacity: 0.45;
+}
+
+.panel-footer {
+  flex-shrink: 0;
+  padding: 12px 20px;
+  border-top: 1px solid rgba(254, 248, 235, 0.1);
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--vg-cream);
+  opacity: 0.4;
+}
+
+.panel-footer a {
+  color: var(--vg-green);
+  opacity: 1;
+}
+
+/* ── Mobile ────────────────────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  #app {
+    grid-template-columns: 1fr;
+    grid-template-rows: 55vh 1fr;
+  }
+
+  #panel {
+    border-left: none;
+    border-top: 1px solid rgba(254, 248, 235, 0.1);
+  }
 }

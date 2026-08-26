@@ -348,5 +348,215 @@
     "lat": 52.04172,
     "lng": -0.75583,
     "src": "geonames"
+  },
+  "Evergreen, CO": {
+    "lat": 39.63332,
+    "lng": -105.31721,
+    "src": "geonames"
+  },
+  "Vestal, NY": {
+    "lat": 42.08507,
+    "lng": -76.05381,
+    "src": "geonames"
+  },
+  "Norwich, VT": {
+    "lat": 41.52426,
+    "lng": -72.07591,
+    "src": "geonames"
+  },
+  "Alexandria, VA": {
+    "lat": 38.80484,
+    "lng": -77.04692,
+    "src": "geonames"
+  },
+  "Dakar, Senegal": {
+    "lat": 14.6937,
+    "lng": -17.44406,
+    "src": "geonames"
+  },
+  "Montreal, Québec": {
+    "lat": 45.50884,
+    "lng": -73.58781,
+    "src": "geonames"
+  },
+  "Miami, FL": {
+    "lat": 25.77427,
+    "lng": -80.19366,
+    "src": "geonames"
+  },
+  "Logroño, Spain": {
+    "lat": 42.46615,
+    "lng": -2.45115,
+    "src": "geonames"
+  },
+  "Bethesda, MD": {
+    "lat": 38.98067,
+    "lng": -77.10026,
+    "src": "geonames"
+  },
+  "Porto Alegre, Brazil": {
+    "lat": -30.03283,
+    "lng": -51.23019,
+    "src": "geonames"
+  },
+  "Seattle, WA": {
+    "lat": 47.60621,
+    "lng": -122.33207,
+    "src": "geonames"
+  },
+  "Milwaukee, WI": {
+    "lat": 43.0389,
+    "lng": -87.90647,
+    "src": "geonames"
+  },
+  "Stamford, CT": {
+    "lat": 41.05343,
+    "lng": -73.53873,
+    "src": "geonames"
+  },
+  "Williston, VT": {
+    "lat": 44.43755,
+    "lng": -73.06818,
+    "src": "geonames"
+  },
+  "Raleigh, NC": {
+    "lat": 35.7721,
+    "lng": -78.63861,
+    "src": "geonames"
+  },
+  "Beit Hanan, Israel": {
+    "lat": 31.9337581,
+    "lng": 34.7740084,
+    "src": "nominatim"
+  },
+  "North Oaks, MN": {
+    "lat": 45.10274,
+    "lng": -93.07911,
+    "src": "geonames"
+  },
+  "Cranston, RI": {
+    "lat": 41.77982,
+    "lng": -71.43728,
+    "src": "geonames"
+  },
+  "San Miguel de Tucuman, Argentina": {
+    "lat": -26.81601,
+    "lng": -65.21051,
+    "src": "geonames"
+  },
+  "Torres Vedras, Portugal": {
+    "lat": 39.09109,
+    "lng": -9.2586,
+    "src": "geonames"
+  },
+  "Louisville, CO": {
+    "lat": 39.97776,
+    "lng": -105.13193,
+    "src": "geonames"
+  },
+  "Évora, Portugal": {
+    "lat": 38.56587,
+    "lng": -7.90405,
+    "src": "geonames"
+  },
+  "Shawnee, KC": {
+    "lat": 39.04167,
+    "lng": -94.72024,
+    "src": "geonames"
+  },
+  "Bremerton, WA": {
+    "lat": 47.56732,
+    "lng": -122.63264,
+    "src": "geonames"
+  },
+  "Bergamo, Italy": {
+    "lat": 45.69601,
+    "lng": 9.66721,
+    "src": "geonames"
+  },
+  "Phoenixville, PA": {
+    "lat": 40.13038,
+    "lng": -75.51491,
+    "src": "geonames"
+  },
+  "Sacramento, CA": {
+    "lat": 38.58157,
+    "lng": -121.4944,
+    "src": "geonames"
+  },
+  "Wellesley, MA": {
+    "lat": 42.29649,
+    "lng": -71.29256,
+    "src": "geonames"
+  },
+  "Windsor, CT": {
+    "lat": 41.8526,
+    "lng": -72.6437,
+    "src": "geonames"
+  },
+  "Maynard, MA": {
+    "lat": 42.43343,
+    "lng": -71.44951,
+    "src": "geonames"
+  },
+  "Potomac, MD": {
+    "lat": 39.01817,
+    "lng": -77.20859,
+    "src": "geonames"
+  },
+  "Burlington, VT": {
+    "lat": 44.47588,
+    "lng": -73.21207,
+    "src": "geonames"
+  },
+  "Orlando, FL": {
+    "lat": 28.53834,
+    "lng": -81.37924,
+    "src": "geonames"
+  },
+  "Norfolk, MA": {
+    "lat": 42.11954,
+    "lng": -71.32506,
+    "src": "geonames"
+  },
+  "Toronto, Canada": {
+    "lat": 43.70643,
+    "lng": -79.39864,
+    "src": "geonames"
+  },
+  "Erin, Ontario": {
+    "lat": 43.7729,
+    "lng": -80.06436,
+    "src": "geonames"
+  },
+  "Hingham, MA": {
+    "lat": 42.24177,
+    "lng": -70.88977,
+    "src": "geonames"
+  },
+  "Chambly, Quebec": {
+    "lat": 45.45008,
+    "lng": -73.28246,
+    "src": "geonames"
+  },
+  "Scarsdale, NY": {
+    "lat": 41.0051,
+    "lng": -73.78458,
+    "src": "geonames"
+  },
+  "Doylestown, PA": {
+    "lat": 40.31011,
+    "lng": -75.12989,
+    "src": "geonames"
+  },
+  "Nashua, NH": {
+    "lat": 42.76537,
+    "lng": -71.46757,
+    "src": "geonames"
+  },
+  "Burlington, Ontario": {
+    "lat": 43.38621,
+    "lng": -79.83713,
+    "src": "geonames"
   }
 }

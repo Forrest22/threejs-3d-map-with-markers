@@ -21,6 +21,14 @@ export interface GeoMultiPolygon {
   coordinates: number[][][][];
 }
 
+/** Sparse elevation lookup grid — see worldgen/build_world.py for how it's baked
+ * and ExtrudedPolygonGlobe.ts for how it's sampled. Cells are keyed by
+ * `${Math.floor(lat/cellSizeDeg)},${Math.floor(lng/cellSizeDeg)}` → meters. */
+export interface ElevationGrid {
+  cellSizeDeg: number;
+  cells: Record<string, number>;
+}
+
 export interface GlobeBuilder {
-  build(worldGeoJSON: GeoFeatureCollection): THREE.Group;
+  build(worldGeoJSON: GeoFeatureCollection, elevation?: ElevationGrid): THREE.Group;
 }
