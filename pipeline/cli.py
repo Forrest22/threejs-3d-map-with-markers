@@ -10,7 +10,7 @@ from .scrape import scrape
 from .geocode import Geocoder
 from .aggregate import aggregate
 
-REPO_ROOT = Path(__file__).parent.parent
+REPO_ROOT = Path(__file__).parent.parent.resolve()
 OUT_FILE = REPO_ROOT / "web" / "public" / "players.json"
 
 
@@ -40,7 +40,7 @@ def main():
     }
 
     out_path = Path(args.out).resolve()
-    if not out_path.is_relative_to(REPO_ROOT.resolve()):
+    if not out_path.is_relative_to(REPO_ROOT):
         print(f"Warning: --out is outside the project directory ({out_path})", flush=True)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(output, indent=2, ensure_ascii=False))

@@ -256,7 +256,7 @@ def _lookup_nominatim(geo: Geocoder, hometown: str) -> tuple[float, float] | Non
         resp = requests.get(
             NOMINATIM_URL,
             params={"q": hometown, "format": "json", "limit": 1},
-            headers={"User-Agent": self._user_agent},
+            headers={"User-Agent": geo._user_agent},
             timeout=10,
         )
         geo._last_nominatim_ts = time.monotonic()

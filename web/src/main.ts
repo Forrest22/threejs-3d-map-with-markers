@@ -4,6 +4,7 @@ import { ExtrudedPolygonGlobe } from './globe/ExtrudedPolygonGlobe';
 import { HometownMarkers } from './markers/HometownMarkers';
 import type { GeoFeatureCollection } from './globe/GlobeBuilder';
 import type { PlayersData, Location } from './markers/HometownMarkers';
+import { OCEAN_RADIUS } from './lib/geo';
 
 // ── Scene setup ──────────────────────────────────────────────────────────────
 
@@ -40,10 +41,9 @@ scene.add(camera);
 
 // ── Ocean sphere ─────────────────────────────────────────────────────────────
 
-// Radius 0.95 — sits below the land base (0.96) so no Z-fighting,
-// and well below the land top (1.12) so large triangles can't clip through.
+// Walls (WALL_BOTTOM in ExtrudedPolygonGlobe.ts) tuck below this so no Z-fighting.
 const ocean = new THREE.Mesh(
-  new THREE.SphereGeometry(0.95, 48, 48),
+  new THREE.SphereGeometry(OCEAN_RADIUS, 48, 48),
   new THREE.MeshLambertMaterial({ color: 0x0a1a35 }),
 );
 scene.add(ocean);
@@ -111,7 +111,7 @@ function showPanel(loc: Location) {
   const count = loc.count;
   panelContent.innerHTML = `
     <div class="panel-location">
-      ${escapeHtml(loc.hometown)} &mdash; ${escapeHtml(count)} player${count !== 1 ? 's' : ''}
+      ${escapeHtml(loc.hometown)} &mdash; ${count} player${count !== 1 ? 's' : ''}
     </div>
     ${loc.players.map(playerCard).join('')}
   `;

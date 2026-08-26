@@ -14,5 +14,8 @@ web/dist/
 worldgen/sources/
 data/geonames/
 
+# Saved roster page bundles (extraction source only, not a build input)
+data/vermont-green/
+
 # OS
 .DS_Store
