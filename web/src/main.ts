@@ -144,8 +144,8 @@ function playerCard(p: { name: string; number: string; position: string; college
 
 async function init() {
   const [worldData, playersData] = await Promise.all([
-    fetch('/world.geojson').then((r) => r.json()) as Promise<GeoFeatureCollection>,
-    fetch('/players.json').then((r) => r.json()) as Promise<PlayersData>,
+    fetch(`${import.meta.env.BASE_URL}world.geojson`).then((r) => r.json()) as Promise<GeoFeatureCollection>,
+    fetch(`${import.meta.env.BASE_URL}players.json`).then((r) => r.json()) as Promise<PlayersData>,
   ]);
 
   const globe = new ExtrudedPolygonGlobe();
