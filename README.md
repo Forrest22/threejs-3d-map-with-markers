@@ -1,8 +1,10 @@
 # maptonav
 
-Scrape a player roster (Name, Number, Position, Hometown, College) from a URL and render the
-players on an exaggerated low-poly **3D globe**, with a big red marker at each player's
-hometown. Click a marker to see that player's stats and photo.
+Maps where a team's roster comes from: scrape a player roster (Name, Number, Position, Hometown,
+College) from a URL and render the players on an exaggerated low-poly **3D globe**, with a big red
+marker at each player's hometown. Click a marker to see that player's stats and photo.
+
+**[Live site](https://forrest22.github.io/threejs-3d-map-with-markers/)**
 
 ## How it fits together
 
@@ -14,8 +16,10 @@ Two independent Python pipelines feed one static three.js site:
 | `pipeline/` | Python | **re-run** on roster changes | `web/public/players.json` |
 | `web/` | TS + three.js (Vite) | static, deploys to GitHub Pages | `web/dist/` |
 
-Geocoding is fully offline (local GeoNames dataset) and cached, so re-runs are fast and need
-no network. See `CLAUDE.md` for the data contract and architecture invariants.
+Geocoding is offline-first (local GeoNames dataset), with a rate-limited Nominatim fallback for
+hometowns the offline index can't resolve. All results are cached, so re-runs make zero network
+calls for locations already resolved. See `CLAUDE.md` for the data contract and architecture
+invariants.
 
 ## Quick start
 
