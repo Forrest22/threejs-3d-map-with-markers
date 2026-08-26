@@ -90,6 +90,8 @@ def build():
 if __name__ == "__main__":
     try:
         build()
+        from .build_elevation import build as build_elevation
+        build_elevation()
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         sys.exit(1)

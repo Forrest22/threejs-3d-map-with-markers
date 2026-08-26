@@ -55,7 +55,9 @@ Always use `python3` (not `python`) and activate the venv before running pipelin
 # activate venv first
 source .venv/bin/activate
 
-# one-time: build the low-poly world asset
+# one-time: build the low-poly world asset (also bakes web/public/elevation.json —
+# a lookup grid sourced from data/geonames/cities1000.txt's dem column, no new
+# download or dependency — see worldgen/build_elevation.py)
 python3 -m worldgen.build_world         # → web/public/world.geojson
 
 # re-runnable: refresh roster data (the common loop)

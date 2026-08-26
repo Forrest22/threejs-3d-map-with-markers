@@ -19,7 +19,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(window.devicePixelRatio);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0c201a); // --vg-ink
+scene.background = new THREE.Color(0x050a14); // space — deliberately not brand green, just dark
 
 const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
 camera.position.set(0, 0, 2.8);
