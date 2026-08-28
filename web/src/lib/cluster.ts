@@ -4,7 +4,7 @@
 // base — see HometownMarkers.ts's MARKER_RADIUS and this module's
 // DEFAULT_CLUSTER_RADIUS_KM comment for the numbers. Pure data (no DOM, no
 // scene graph) so it's testable standalone, same as roster.ts.
-import * as THREE from 'three';
+import type * as THREE from 'three';
 import { latLngToVec3 } from './geo';
 import { slugify } from './slug';
 import type { Location } from '../roster';

@@ -81,6 +81,9 @@ pushes to `main` build `web/dist` and publish it to GitHub Pages (`.github/workf
 
 - **Terrain:** [ETOPO5](https://www.ngdc.noaa.gov/mgg/global/etopo5.HTML) global relief, land/ocean
   mask from [Natural Earth](https://www.naturalearthdata.com/) 110m admin-0 polygons.
+- **Low-poly globe approach:** visual reference and color-ramp mechanism ported from
+  [mdiller/lowpoly-earth](https://github.com/mdiller/lowpoly-earth) — see `worldgen/icosphere.py`
+  and `web/src/globe/colorRamp.ts` for the specific adaptations.
 - **Geocoding:** [GeoNames](https://www.geonames.org/) `cities1000` offline index, with
   [Nominatim](https://nominatim.org/) (OpenStreetMap) as a rate-limited fallback.
 - **Roster data:** scraped per-source; the deployed live site's roster and player photos are

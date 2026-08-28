@@ -76,6 +76,11 @@ const FLIGHT_MS = 700;
 // city, so the globe doesn't just start on an arbitrary default orientation.
 const HOME_LAT = 44.4759;
 const HOME_LNG = -73.2121;
+// The starting view's own distance, not FOCUS_DISTANCE — FOCUS_DISTANCE was
+// brought in close specifically for reading a selected marker's detail, and
+// reusing it for the very first thing a visitor sees landed too tight; the
+// initial view wants room to show more of the map, not a single marker.
+const HOME_DISTANCE = 1.75;
 
 interface Flight {
   fromDir: THREE.Vector3;
@@ -105,11 +110,14 @@ function slerpDir(a: THREE.Vector3, b: THREE.Vector3, t: number): THREE.Vector3 
 
 /** `instant` skips the 700ms animation and sets the camera directly — used
  * when opening a deep link, where flying in from the default start position
- * would be a strange way to greet a link someone sent you. */
-function flyTo(lat: number, lng: number, instant = false): void {
+ * would be a strange way to greet a link someone sent you. `distance`
+ * defaults to FOCUS_DISTANCE (every player/cluster selection) but the
+ * initial home view passes HOME_DISTANCE instead — the same landing spot,
+ * a different zoom. */
+function flyTo(lat: number, lng: number, instant = false, distance = FOCUS_DISTANCE): void {
   if (instant) {
     flight = null;
-    camera.position.copy(latLngToVec3(lat, lng, 1).multiplyScalar(FOCUS_DISTANCE));
+    camera.position.copy(latLngToVec3(lat, lng, 1).multiplyScalar(distance));
     controls.enabled = true;
     return;
   }
@@ -117,7 +125,7 @@ function flyTo(lat: number, lng: number, instant = false): void {
     fromDir: camera.position.clone().normalize(),
     toDir: latLngToVec3(lat, lng, 1),
     fromDist: camera.position.length(),
-    toDist: FOCUS_DISTANCE,
+    toDist: distance,
     start: performance.now(),
     durationMs: FLIGHT_MS,
   };
@@ -596,7 +604,7 @@ function applyRoute(route: Route, opts: { instant?: boolean } = {}): void {
     currentTeam = route.team;
     teamFilter.value = route.team;
     setView(createRosterView(playersData, currentTeam));
-    if (opts.instant) flyTo(HOME_LAT, HOME_LNG, true);
+    if (opts.instant) flyTo(HOME_LAT, HOME_LNG, true, HOME_DISTANCE);
     updateRoute();
     return;
   }
@@ -623,7 +631,7 @@ function applyRoute(route: Route, opts: { instant?: boolean } = {}): void {
   }
   // Unknown slug (stale/mistyped link) — fall back to the home view rather
   // than showing a broken selection.
-  if (opts.instant) flyTo(HOME_LAT, HOME_LNG, true);
+  if (opts.instant) flyTo(HOME_LAT, HOME_LNG, true, HOME_DISTANCE);
   updateRoute();
 }
 

@@ -8,22 +8,29 @@ import type { Cluster } from '../lib/cluster';
 // level 6) has a measured mean facet edge of 0.0188 in unit-sphere chord
 // units (119.8km / Earth's 6371km radius — see worldgen/build_terrain.py's
 // FACET_EDGE_KM) — so a marker reads as "sized to a polygon on the map"
-// rather than dominating several of them.
-const POLE_RADIUS = 0.0025;
-const POLE_HEIGHT = 0.032;
+// rather than dominating several of them. Halved from this shape's
+// original dimensions (kept from the flat-icon experiment that briefly
+// replaced it — see git history) since the smaller footprint read better.
+const POLE_RADIUS = 0.00125;
+const POLE_HEIGHT = 0.016;
 const POLE_SIDES = 6;
+// Every pole leans by this much off pure-radial (see its use in build()) —
+// a fixed lean rather than 0° specifically so a freshly-selected marker,
+// which flyTo centers dead-on along its own radial line, never presents
+// its flag exactly edge-on. Modest: enough to break that one degenerate
+// viewing angle without the pole reading as toppled.
+const POLE_TILT_RAD = THREE.MathUtils.degToRad(22);
 
 // The flag is real geometry rigidly parented to its pole (pole.add(flag)),
 // not a camera-facing sprite — a sprite was tried first for guaranteed
 // legibility, but it reads as a flat sticker that doesn't turn with the
 // globe and always hangs to the same screen-side regardless of camera
 // angle. Physical attachment wins: the flag now rotates and scales with its
-// pole as one object, at the cost of going edge-on when a marker is viewed
-// straight down its own pole axis — which is exactly what happens right
-// after flyTo centers a selection (see main.ts's FOCUS_DISTANCE). Every
-// *other* marker on the globe is seen at an angle and reads normally.
-const FLAG_WIDTH = 0.03;
-const FLAG_HEIGHT = 0.02;
+// pole as one object. (A perfectly radial pole would go edge-on when viewed
+// straight down its own axis — exactly what flyTo does when centering a
+// selection — but POLE_TILT_RAD above rules that specific angle out.)
+const FLAG_WIDTH = 0.015;
+const FLAG_HEIGHT = 0.01;
 // Fraction of the way up the pole the flag's hoist (pole-side) edge sits —
 // near the top (not exactly at the tip), hanging down-and-east from there
 // (see buildFlagGeometry's translate), like fabric mounted just under a
@@ -68,8 +75,9 @@ const SELECTED_FLAG_TINT = 0xcfe9ff;
 // The pole's base sinks slightly into its facet instead of hovering above it
 // with a visible gap — a landmark growing out of the terrain, not an object
 // resting on top of it. Small relative to the pole's total height so it
-// reads as "planted," not "buried."
-const MARKER_EMBED = 0.004;
+// reads as "planted," not "buried." Halved along with the rest of the
+// marker's dimensions, for the same proportions as before.
+const MARKER_EMBED = 0.002;
 
 // Selecting a marker scales the *pole* by this factor; the flag is a child
 // of the pole (see build()) and inherits that scale automatically, so it
@@ -213,9 +221,28 @@ export class HometownMarkers {
       const east = new THREE.Vector3().crossVectors(WORLD_UP, n);
       if (east.lengthSq() < 1e-12) east.set(1, 0, 0); // degenerate at the poles
       east.normalize();
-      const northish = new THREE.Vector3().crossVectors(east, n);
-      const basis = new THREE.Matrix4().makeBasis(east, n, northish);
+      // cross(east, n), not cross(n, east) — this points *south*, not
+      // north (cross(n, east) is the true north tangent; verified the same
+      // way east was, against latLngToVec3's convention: at lat 0/lng 0 it
+      // works out to world -Y, away from the north pole at world +Y).
+      // Still a valid right-handed frame either way for the basis below —
+      // only the tilt's sign (rotateX's direction), just below, actually
+      // cares which one it is.
+      const southish = new THREE.Vector3().crossVectors(east, n);
+      const basis = new THREE.Matrix4().makeBasis(east, n, southish);
       pole.quaternion.setFromRotationMatrix(basis);
+      // Lean the pole off pure-radial, pivoting around its own base (local
+      // X = east) rather than straight up. A perfectly radial pole is
+      // exactly the case that reads worst: flyTo parks the camera on that
+      // same radial line to center a selection (see the flag's own module
+      // comment on "edge-on"), so the flag's plane — which contains the
+      // pole's up axis — is staring straight down the view direction. A
+      // fixed lean means that view direction is never exactly *in* the
+      // flag's plane, for any marker, so a freshly-selected flag always
+      // presents at an angle instead of vanishing edge-on. Negative angle:
+      // rotateX(+angle) rotates local Y toward local Z (southish), so the
+      // sign is flipped to lean toward north instead.
+      pole.rotateX(-POLE_TILT_RAD);
 
       pole.position.copy(latLngToVec3(cluster.lat, cluster.lng, baseRadius));
       pole.userData.markerIndex = index;
@@ -273,7 +300,7 @@ export class HometownMarkers {
   }
 
   getIndexOf(object: THREE.Object3D): number | null {
-    const idx = object.userData.markerIndex;
+    const idx: unknown = object.userData.markerIndex;
     return typeof idx === 'number' ? idx : null;
   }
 

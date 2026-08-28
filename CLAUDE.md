@@ -52,46 +52,55 @@ roster be refreshed independently.
   a player back to their marker; see `roster.ts`'s doc comments for the full indexing contract.
 - **Markers are corner flags — a white pole (`THREE.Mesh`) topped with a small rectangular flag
   bearing the club crest (also a `THREE.Mesh`, parented to the pole)** (`web/src/markers/HometownMarkers.ts`),
-  not the earlier gold cone spikes, the faceted post-and-ball pin, or the camera-facing sprite
-  flag tried after that. A sprite was tried first for guaranteed legibility from every angle, but
-  it read as a flat sticker that didn't turn with the globe and always hung to the same
-  screen-side regardless of camera angle — physical attachment won instead: the flag is real
-  geometry, a child of its pole (`pole.add(flag)`), so the two rotate and scale together as one
-  rigid object. The pole gets a full orthonormal basis (local +Y = surface normal, +X = east,
-  via `cross(WORLD_UP, n)` — not just the minimal rotation from `setFromUnitVectors`, which
-  leaves +X an unpredictable tangent per marker), so every flag mounts facing the same compass
-  direction. The flag geometry is a `THREE.BoxGeometry`, not a paper-thin plane — `FLAG_DEPTH`
-  (tied to the pole's own diameter) gives it a real edge instead of reading as a flat cutout.
-  BoxGeometry's six faces are independent with their own UVs (unlike a single `DoubleSide`
-  plane, which reuses one triangle for both faces and shows a *mirrored* crest from behind), and
-  its default per-face UV orientation already reads correctly on both the front (+Z) and back
-  (-Z) faces with the same texture applied to both — no manual mirroring needed. Only those two
-  faces (of the box's six material groups) carry the crest; the four thin edge faces get a
-  plain `--vg-cream` material instead of a texture that would just stretch meaninglessly across
-  them, tracked as a separate `flagCrestMaterials[]` so `setSelected` can tint just the crest
-  and leave the edge trim a constant color. **Consequence, not a bug:** a marker viewed straight
-  down its own pole axis — which is what happens right after `flyTo` centers a selection — sees
-  its flag edge-on. Every other marker, seen at an angle, reads normally. Both pole and flag
-  carry `userData.markerIndex`, which `getIndexOf`/`getCluster` and the raycaster key off —
-  `getMeshes()` returns both per marker, since either can be clicked. The crest itself is
-  `web/public/vgfc-badge.svg` (just the circular emblem, cropped from the club's full lockup —
-  the wordmark half doesn't read at marker scale), composited at runtime onto an opaque
-  `--vg-cream` square via a shared `THREE.CanvasTexture` (one crest image decoded once, reused
-  by every flag's material, not redecoded per marker), set as both `map` and `emissiveMap` on
-  every face — crest and edges alike — with a fairly bright gray `emissive` (`0x555555`) so no
-  face is ever left unreadably dark regardless of which way it happens to face the sun (the sun
-  sweeps as the camera orbits — see `SUN_OFFSET` in `main.ts`); `MeshLambertMaterial`'s lit term
-  alone has no such floor. Selected state turns the pole blue (`0x2ea8ff`) and tints the flag's
-  crest faces with a pale wash of the same blue — scaling only the pole (`SELECTED_SCALE`),
-  since the flag inherits that transform as its child — not `--vg-green`: `colorRamp.ts`'s
-  `TERRAIN_STOPS[200]` land color *is* `--vg-green`, and
-  that band is exactly "populated lowlands, where markers live" — a green marker would
-  camouflage into the ground it's usually standing on. Every `TERRAIN_STOPS` land color is some
-  shade of green/white/gray; blue appears only in the (much darker, desaturated) ocean stops,
-  and markers never sit on ocean, so blue is the one hue guaranteed not to collide with anything
-  a marker could actually be standing on. White-by-default keeps saturation reserved for the one
-  marker actually selected, matching `colorRamp.ts`'s "markers are the only saturated color in
-  the scene" design intent even with ~40 always-visible markers on screen.
+  not the earlier gold cone spikes, faceted post-and-ball pin, camera-facing sprite flag, or the
+  flat floating house-icon this replaced (twice — the corner flag is the one design tried more
+  than once; see git history). A sprite was tried first for guaranteed legibility from every
+  angle, but it read as a flat sticker that didn't turn with the globe and always hung to the
+  same screen-side regardless of camera angle — physical attachment won instead: the flag is
+  real geometry, a child of its pole (`pole.add(flag)`), so the two rotate and scale together as
+  one rigid object. The pole gets a full orthonormal basis (local +Y = surface normal, +X =
+  east, via `cross(WORLD_UP, n)` — not just the minimal rotation from `setFromUnitVectors`,
+  which leaves +X an unpredictable tangent per marker), so every flag mounts facing the same
+  compass direction. On top of that basis, every pole additionally leans by `POLE_TILT_RAD`
+  (22°) toward true north — `pole.rotateX(-POLE_TILT_RAD)`, pivoting around its own planted base
+  (local X = east), not straight up. This exists specifically so a marker centered by `flyTo`
+  (which parks the camera exactly on that marker's own radial line) never sees its flag exactly
+  edge-on: a perfectly radial pole's flag plane *contains* that viewing direction, and no fixed
+  lean angle can be in that plane for every marker simultaneously, so the degenerate case is
+  ruled out globally, not patched per-marker. The flag geometry is a `THREE.BoxGeometry`, not a
+  paper-thin plane —
+  `FLAG_DEPTH` (tied to the pole's own diameter) gives it a real edge instead of reading as a
+  flat cutout. BoxGeometry's six faces are independent with their own UVs (unlike a single
+  `DoubleSide` plane, which reuses one triangle for both faces and shows a *mirrored* crest from
+  behind), and its default per-face UV orientation already reads correctly on both the front
+  (+Z) and back (-Z) faces with the same texture applied to both — no manual mirroring needed.
+  Only those two faces (of the box's six material groups) carry the crest; the four thin edge
+  faces get a plain `--vg-cream` material instead of a texture that would just stretch
+  meaninglessly across them, tracked as a separate `flagCrestMaterials[]` so `setSelected` can
+  tint just the crest and leave the edge trim a constant color. Both pole and flag carry
+  `userData.markerIndex`, which `getIndexOf`/`getCluster` and
+  the raycaster key off — `getMeshes()` returns both per marker, since either can be clicked.
+  The crest itself is `web/public/vgfc-badge.svg` (just the circular emblem, cropped from the
+  club's full lockup — the wordmark half doesn't read at marker scale), composited at runtime
+  onto an opaque `--vg-cream` square via a shared `THREE.CanvasTexture` (one crest image decoded
+  once, reused by every flag's material, not redecoded per marker), set as both `map` and
+  `emissiveMap` on every face — crest and edges alike — with a fairly bright gray `emissive`
+  (`0x555555`) so no face is ever left unreadably dark regardless of which way it happens to
+  face the sun (the sun sweeps as the camera orbits — see `SUN_OFFSET` in `main.ts`);
+  `MeshLambertMaterial`'s lit term alone has no such floor. Selected state turns the pole blue
+  (`0x2ea8ff`) and tints the flag's crest faces with a pale wash of the same blue — scaling only
+  the pole (`SELECTED_SCALE`), since the flag inherits that transform as its child — not
+  `--vg-green`: `colorRamp.ts`'s `TERRAIN_STOPS[200]` land color *is* `--vg-green`, and that band
+  is exactly "populated lowlands, where markers live" — a green marker would camouflage into the
+  ground it's usually standing on. Every `TERRAIN_STOPS` land color is some shade of
+  green/white/gray; blue appears only in the (much darker, desaturated) ocean stops, and markers
+  never sit on ocean, so blue is the one hue guaranteed not to collide with anything a marker
+  could actually be standing on. White-by-default keeps saturation reserved for the one marker
+  actually selected, matching `colorRamp.ts`'s "markers are the only saturated color in the
+  scene" design intent even with ~40 always-visible markers on screen. All of `POLE_RADIUS`,
+  `POLE_HEIGHT`, `FLAG_WIDTH`, `FLAG_HEIGHT`, and `MARKER_EMBED` are half their original values
+  — the smaller footprint from the flat-icon experiment was kept even after reverting the shape
+  itself back to a corner flag.
 - **The app deep-links via hash routing** (`web/src/lib/router.ts`), not the History API's
   `pushState` — GitHub Pages serves no rewrite rules, so a path-based route would 404 on
   refresh. Three shapes: `#/team/<team>`, `#/area/<cluster-slug>` (opens a cluster's player

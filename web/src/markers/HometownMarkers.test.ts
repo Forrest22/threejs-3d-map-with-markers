@@ -4,8 +4,9 @@ import { latLngToVec3 } from '../lib/geo';
 import type { Cluster } from '../lib/cluster';
 import { HometownMarkers } from './HometownMarkers';
 
-const POLE_HEIGHT = 0.032;
-const MARKER_EMBED = 0.004;
+const POLE_HEIGHT = 0.016;
+const MARKER_EMBED = 0.002;
+const POLE_TILT_RAD = THREE.MathUtils.degToRad(22);
 
 function scaleForCount(count: number): number {
   return 1 + Math.log(count) * 0.4;
@@ -125,7 +126,7 @@ describe('HometownMarkers.build', () => {
     expect(materials[0].color.getHexString()).toBe('fff8eb');
   });
 
-  it("orients each pole's local +Y along the outward surface normal, and +X east", () => {
+  it("orients each pole's local +X east, leaning local +Y toward true north by POLE_TILT_RAD", () => {
     const cluster = makeCluster({ lat: 0, lng: 0 });
     const markers = new HometownMarkers();
     markers.build([cluster], () => 1.0);
@@ -134,19 +135,35 @@ describe('HometownMarkers.build', () => {
     const pole = poles[0];
     const n = latLngToVec3(cluster.lat, cluster.lng, 1).normalize();
 
-    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(pole.quaternion);
-    expect(up.x).toBeCloseTo(n.x, 9);
-    expect(up.y).toBeCloseTo(n.y, 9);
-    expect(up.z).toBeCloseTo(n.z, 9);
-
     // East at lat 0/lng 0, under latLngToVec3's convention, is -Z (verified
-    // by nudging lng and observing which way n moves — see the plan/comment
-    // in HometownMarkers.ts).
+    // by nudging lng and observing which way n moves — see the comment in
+    // HometownMarkers.ts). rotateX(-POLE_TILT_RAD) rotates about this same
+    // axis, so it's untouched by the tilt.
     const east = new THREE.Vector3(1, 0, 0).applyQuaternion(pole.quaternion);
     expect(east.x).toBeCloseTo(0, 9);
     expect(east.y).toBeCloseTo(0, 9);
     expect(east.z).toBeCloseTo(-1, 9);
 
+    // Local +Y is no longer exactly n — it's n leaned toward true north
+    // (world +Y, since the north pole sits at world +Y under latLngToVec3's
+    // convention) by POLE_TILT_RAD. HometownMarkers.ts leans north via
+    // rotateX(-POLE_TILT_RAD), i.e. toward -southish where
+    // southish = cross(east, n) = (0,-1,0) here — so toward (0,1,0).
+    const north = new THREE.Vector3(0, 1, 0);
+    const expectedUp = n.clone().multiplyScalar(Math.cos(POLE_TILT_RAD)).addScaledVector(
+      north,
+      Math.sin(POLE_TILT_RAD),
+    );
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(pole.quaternion);
+    expect(up.x).toBeCloseTo(expectedUp.x, 9);
+    expect(up.y).toBeCloseTo(expectedUp.y, 9);
+    expect(up.z).toBeCloseTo(expectedUp.z, 9);
+    // And confirm it really did move off the untilted normal, i.e. the
+    // tilt is actually being applied (not a no-op), toward north (+Y).
+    expect(up.y).toBeGreaterThan(n.y);
+
+    // Position (the pole's planted base point) is unaffected by rotation —
+    // still anchored radially, only the pole's lean comes off that point.
     const posDir = pole.position.clone().normalize();
     expect(posDir.x).toBeCloseTo(n.x, 9);
     expect(posDir.y).toBeCloseTo(n.y, 9);
