@@ -4,12 +4,13 @@
     "men": "https://vermontgreenfc.com/roster/",
     "women": "https://vermontgreenfc.com/2026-roster-women/"
   },
-  "generated_at": "2026-08-26T20:13:56.728563+00:00",
+  "generated_at": "2026-08-28T01:24:00.218076+00:00",
   "locations": [
     {
       "hometown": "Hopkinton, MA",
       "lat": 42.2287,
       "lng": -71.5226,
+      "population": 2550,
       "count": 2,
       "players": [
         {
@@ -36,6 +37,7 @@
       "hometown": "London, England",
       "lat": 51.5085,
       "lng": -0.1257,
+      "population": 8961989,
       "count": 2,
       "players": [
         {
@@ -62,6 +64,7 @@
       "hometown": "Winchester, MA",
       "lat": 42.4523,
       "lng": -71.137,
+      "population": 21374,
       "count": 2,
       "players": [
         {
@@ -88,6 +91,7 @@
       "hometown": "Alexandria, VA",
       "lat": 38.8048,
       "lng": -77.0469,
+      "population": 159467,
       "count": 1,
       "players": [
         {
@@ -105,6 +109,7 @@
       "hometown": "Beit Hanan, Israel",
       "lat": 31.9338,
       "lng": 34.774,
+      "population": null,
       "count": 1,
       "players": [
         {
@@ -122,6 +127,7 @@
       "hometown": "Bergamo, Italy",
       "lat": 45.696,
       "lng": 9.6672,
+      "population": 121200,
       "count": 1,
       "players": [
         {
@@ -139,6 +145,7 @@
       "hometown": "Bethesda, MD",
       "lat": 38.9807,
       "lng": -77.1003,
+      "population": 60858,
       "count": 1,
       "players": [
         {
@@ -156,6 +163,7 @@
       "hometown": "Birmingham, AL",
       "lat": 33.5207,
       "lng": -86.8025,
+      "population": 196357,
       "count": 1,
       "players": [
         {
@@ -173,6 +181,7 @@
       "hometown": "Bremerton, WA",
       "lat": 47.5673,
       "lng": -122.6326,
+      "population": 39520,
       "count": 1,
       "players": [
         {
@@ -190,6 +199,7 @@
       "hometown": "Burlington, Ontario",
       "lat": 43.3862,
       "lng": -79.8371,
+      "population": 186948,
       "count": 1,
       "players": [
         {
@@ -207,6 +217,7 @@
       "hometown": "Burlington, VT",
       "lat": 44.4759,
       "lng": -73.2121,
+      "population": 42452,
       "count": 1,
       "players": [
         {
@@ -224,6 +235,7 @@
       "hometown": "Calgary, Alberta",
       "lat": 51.0501,
       "lng": -114.0853,
+      "population": 1306784,
       "count": 1,
       "players": [
         {
@@ -241,6 +253,7 @@
       "hometown": "Canberra, Australia",
       "lat": -35.2835,
       "lng": 149.1281,
+      "population": 367752,
       "count": 1,
       "players": [
         {
@@ -258,6 +271,7 @@
       "hometown": "Central Valley, NY",
       "lat": 41.3318,
       "lng": -74.121,
+      "population": 1810,
       "count": 1,
       "players": [
         {
@@ -275,6 +289,7 @@
       "hometown": "Chambly, Quebec",
       "lat": 45.4501,
       "lng": -73.2825,
+      "population": 22608,
       "count": 1,
       "players": [
         {
@@ -292,6 +307,7 @@
       "hometown": "Cohasset, MA",
       "lat": 42.2418,
       "lng": -70.8037,
+      "population": 7388,
       "count": 1,
       "players": [
         {
@@ -309,6 +325,7 @@
       "hometown": "Colchester, Vermont",
       "lat": 51.8892,
       "lng": 0.9042,
+      "population": 130245,
       "count": 1,
       "players": [
         {
@@ -326,6 +343,7 @@
       "hometown": "Courtice, Ontario",
       "lat": 43.9118,
       "lng": -78.778,
+      "population": null,
       "count": 1,
       "players": [
         {
@@ -343,6 +361,7 @@
       "hometown": "Cranston, RI",
       "lat": 41.7798,
       "lng": -71.4373,
+      "population": 81073,
       "count": 1,
       "players": [
         {
@@ -360,6 +379,7 @@
       "hometown": "Dakar, Senegal",
       "lat": 14.6937,
       "lng": -17.4441,
+      "population": 2646503,
       "count": 1,
       "players": [
         {
@@ -377,6 +397,7 @@
       "hometown": "Dedham, MA",
       "lat": 42.2418,
       "lng": -71.1662,
+      "population": 24729,
       "count": 1,
       "players": [
         {
@@ -394,6 +415,7 @@
       "hometown": "Downers Grove, IL",
       "lat": 41.8089,
       "lng": -88.0112,
+      "population": 49732,
       "count": 1,
       "players": [
         {
@@ -411,6 +433,7 @@
       "hometown": "Doylestown, PA",
       "lat": 40.3101,
       "lng": -75.1299,
+      "population": 8301,
       "count": 1,
       "players": [
         {
@@ -428,6 +451,7 @@
       "hometown": "Easton, CT",
       "lat": 41.2529,
       "lng": -73.2973,
+      "population": 7625,
       "count": 1,
       "players": [
         {
@@ -445,6 +469,7 @@
       "hometown": "Erin, Ontario",
       "lat": 43.7729,
       "lng": -80.0644,
+      "population": 11981,
       "count": 1,
       "players": [
         {
@@ -462,6 +487,7 @@
       "hometown": "Evergreen, CO",
       "lat": 39.6333,
       "lng": -105.3172,
+      "population": 9038,
       "count": 1,
       "players": [
         {
@@ -479,6 +505,7 @@
       "hometown": "Grafton, MA",
       "lat": 42.207,
       "lng": -71.6856,
+      "population": 16583,
       "count": 1,
       "players": [
         {
@@ -496,6 +523,7 @@
       "hometown": "Greenville, NC",
       "lat": 35.6127,
       "lng": -77.3663,
+      "population": 90597,
       "count": 1,
       "players": [
         {
@@ -513,6 +541,7 @@
       "hometown": "Hingham, MA",
       "lat": 42.2418,
       "lng": -70.8898,
+      "population": 5650,
       "count": 1,
       "players": [
         {
@@ -530,6 +559,7 @@
       "hometown": "Lake Oswego, OR",
       "lat": 45.4207,
       "lng": -122.6706,
+      "population": 38496,
       "count": 1,
       "players": [
         {
@@ -547,6 +577,7 @@
       "hometown": "Landenberg, PA",
       "lat": 39.7773,
       "lng": -75.7713,
+      "population": 11757,
       "count": 1,
       "players": [
         {
@@ -564,6 +595,7 @@
       "hometown": "Logroño, Spain",
       "lat": 42.4661,
       "lng": -2.4512,
+      "population": 151164,
       "count": 1,
       "players": [
         {
@@ -581,6 +613,7 @@
       "hometown": "Louisville, CO",
       "lat": 39.9778,
       "lng": -105.1319,
+      "population": 20396,
       "count": 1,
       "players": [
         {
@@ -598,6 +631,7 @@
       "hometown": "Maynard, MA",
       "lat": 42.4334,
       "lng": -71.4495,
+      "population": 10106,
       "count": 1,
       "players": [
         {
@@ -615,6 +649,7 @@
       "hometown": "Meridian, ID",
       "lat": 43.6121,
       "lng": -116.3915,
+      "population": 90739,
       "count": 1,
       "players": [
         {
@@ -632,6 +667,7 @@
       "hometown": "Miami, FL",
       "lat": 25.7743,
       "lng": -80.1937,
+      "population": 487014,
       "count": 1,
       "players": [
         {
@@ -649,6 +685,7 @@
       "hometown": "Millbrae, CA",
       "lat": 37.5986,
       "lng": -122.3872,
+      "population": 22795,
       "count": 1,
       "players": [
         {
@@ -666,6 +703,7 @@
       "hometown": "Milwaukee, WI",
       "lat": 43.0389,
       "lng": -87.9065,
+      "population": 563531,
       "count": 1,
       "players": [
         {
@@ -683,6 +721,7 @@
       "hometown": "Montreal, Québec",
       "lat": 45.5088,
       "lng": -73.5878,
+      "population": 1762949,
       "count": 1,
       "players": [
         {
@@ -700,6 +739,7 @@
       "hometown": "Nashua, NH",
       "lat": 42.7654,
       "lng": -71.4676,
+      "population": 87970,
       "count": 1,
       "players": [
         {
@@ -717,6 +757,7 @@
       "hometown": "New Berlin, WI",
       "lat": 42.9764,
       "lng": -88.1084,
+      "population": 39825,
       "count": 1,
       "players": [
         {
@@ -734,6 +775,7 @@
       "hometown": "Norfolk, MA",
       "lat": 42.1195,
       "lng": -71.3251,
+      "population": 10386,
       "count": 1,
       "players": [
         {
@@ -751,6 +793,7 @@
       "hometown": "North Oaks, MN",
       "lat": 45.1027,
       "lng": -93.0791,
+      "population": 4968,
       "count": 1,
       "players": [
         {
@@ -768,6 +811,7 @@
       "hometown": "Norwich, VT",
       "lat": 41.5243,
       "lng": -72.0759,
+      "population": 39899,
       "count": 1,
       "players": [
         {
@@ -785,6 +829,7 @@
       "hometown": "Olney, MD",
       "lat": 39.1532,
       "lng": -77.0669,
+      "population": 33844,
       "count": 1,
       "players": [
         {
@@ -802,6 +847,7 @@
       "hometown": "Orlando, FL",
       "lat": 28.5383,
       "lng": -81.3792,
+      "population": 334854,
       "count": 1,
       "players": [
         {
@@ -819,6 +865,7 @@
       "hometown": "Palo Alto, CA",
       "lat": 37.4419,
       "lng": -122.143,
+      "population": 66853,
       "count": 1,
       "players": [
         {
@@ -836,6 +883,7 @@
       "hometown": "Perkasie, PA",
       "lat": 40.3721,
       "lng": -75.2927,
+      "population": 8471,
       "count": 1,
       "players": [
         {
@@ -853,6 +901,7 @@
       "hometown": "Phoenixville, PA",
       "lat": 40.1304,
       "lng": -75.5149,
+      "population": 16658,
       "count": 1,
       "players": [
         {
@@ -870,6 +919,7 @@
       "hometown": "Portland, OR",
       "lat": 45.5234,
       "lng": -122.6762,
+      "population": 652503,
       "count": 1,
       "players": [
         {
@@ -887,6 +937,7 @@
       "hometown": "Porto Alegre, Brazil",
       "lat": -30.0328,
       "lng": -51.2302,
+      "population": 1488252,
       "count": 1,
       "players": [
         {
@@ -904,6 +955,7 @@
       "hometown": "Potomac, MD",
       "lat": 39.0182,
       "lng": -77.2086,
+      "population": 44965,
       "count": 1,
       "players": [
         {
@@ -921,6 +973,7 @@
       "hometown": "Raleigh, NC",
       "lat": 35.7721,
       "lng": -78.6386,
+      "population": 482295,
       "count": 1,
       "players": [
         {
@@ -938,6 +991,7 @@
       "hometown": "Sacramento, CA",
       "lat": 38.5816,
       "lng": -121.4944,
+      "population": 524943,
       "count": 1,
       "players": [
         {
@@ -955,6 +1009,7 @@
       "hometown": "San Miguel de Tucuman, Argentina",
       "lat": -26.816,
       "lng": -65.2105,
+      "population": 548866,
       "count": 1,
       "players": [
         {
@@ -972,6 +1027,7 @@
       "hometown": "Scarsdale, NY",
       "lat": 41.0051,
       "lng": -73.7846,
+      "population": 17885,
       "count": 1,
       "players": [
         {
@@ -989,6 +1045,7 @@
       "hometown": "Seattle, WA",
       "lat": 47.6062,
       "lng": -122.3321,
+      "population": 780995,
       "count": 1,
       "players": [
         {
@@ -1006,6 +1063,7 @@
       "hometown": "Shawnee, KC",
       "lat": 39.0417,
       "lng": -94.7202,
+      "population": 65046,
       "count": 1,
       "players": [
         {
@@ -1023,6 +1081,7 @@
       "hometown": "Sheffield, England",
       "lat": 53.383,
       "lng": -1.4659,
+      "population": 556500,
       "count": 1,
       "players": [
         {
@@ -1040,6 +1099,7 @@
       "hometown": "Southwest Harbor, ME",
       "lat": 44.2798,
       "lng": -68.3259,
+      "population": null,
       "count": 1,
       "players": [
         {
@@ -1057,6 +1117,7 @@
       "hometown": "Stamford, CT",
       "lat": 41.0534,
       "lng": -73.5387,
+      "population": 128874,
       "count": 1,
       "players": [
         {
@@ -1074,6 +1135,7 @@
       "hometown": "Toronto, Canada",
       "lat": 43.7064,
       "lng": -79.3986,
+      "population": 2794356,
       "count": 1,
       "players": [
         {
@@ -1091,6 +1153,7 @@
       "hometown": "Torres Vedras, Portugal",
       "lat": 39.0911,
       "lng": -9.2586,
+      "population": 24443,
       "count": 1,
       "players": [
         {
@@ -1108,6 +1171,7 @@
       "hometown": "Vestal, NY",
       "lat": 42.0851,
       "lng": -76.0538,
+      "population": 28043,
       "count": 1,
       "players": [
         {
@@ -1125,6 +1189,7 @@
       "hometown": "Waterbury Center, Vermont",
       "lat": 44.3786,
       "lng": -72.7193,
+      "population": null,
       "count": 1,
       "players": [
         {
@@ -1142,6 +1207,7 @@
       "hometown": "Wellesley, MA",
       "lat": 42.2965,
       "lng": -71.2926,
+      "population": 27982,
       "count": 1,
       "players": [
         {
@@ -1159,6 +1225,7 @@
       "hometown": "West Chester, PA",
       "lat": 39.961,
       "lng": -75.608,
+      "population": 19842,
       "count": 1,
       "players": [
         {
@@ -1176,6 +1243,7 @@
       "hometown": "Williston, VT",
       "lat": 44.4376,
       "lng": -73.0682,
+      "population": 8314,
       "count": 1,
       "players": [
         {
@@ -1193,6 +1261,7 @@
       "hometown": "Windsor, CT",
       "lat": 41.8526,
       "lng": -72.6437,
+      "population": 28778,
       "count": 1,
       "players": [
         {
@@ -1210,6 +1279,7 @@
       "hometown": "Évora, Portugal",
       "lat": 38.5659,
       "lng": -7.904,
+      "population": 53591,
       "count": 1,
       "players": [
         {

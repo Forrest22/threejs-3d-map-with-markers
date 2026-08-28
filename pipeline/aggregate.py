@@ -14,9 +14,9 @@ def aggregate(players: list[dict], geocoder: Geocoder) -> tuple[list[dict], list
 
     for player in players:
         hometown = player.get("hometown", "").strip()
-        coords = geocoder.resolve(hometown)
+        resolved = geocoder.resolve(hometown)
 
-        if coords is None:
+        if resolved is None:
             unresolved.append({
                 "name": player.get("name", ""),
                 "hometown": hometown,
@@ -24,14 +24,21 @@ def aggregate(players: list[dict], geocoder: Geocoder) -> tuple[list[dict], list
             })
             continue
 
+        lat, lng, population = resolved
+
         # Round to 4 decimal places (~11 m precision) as bucket key
-        key = (round(coords[0], 4), round(coords[1], 4))
+        key = (round(lat, 4), round(lng, 4))
 
         if key not in buckets:
             buckets[key] = {
                 "hometown": hometown,
                 "lat": key[0],
                 "lng": key[1],
+                # GeoNames population of this hometown, or None when unknown
+                # (Nominatim-sourced, or an un-backfilled legacy cache hit —
+                # see geocode.py's module docstring). Used by the frontend
+                # to title a merged marker after its biggest place.
+                "population": population,
                 "count": 0,
                 "players": [],
             }

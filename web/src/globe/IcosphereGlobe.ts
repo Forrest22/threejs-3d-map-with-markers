@@ -42,9 +42,10 @@ export function relief(metres: number): number {
 export class IcosphereGlobe implements GlobeBuilder {
   private dirs: Float64Array = new Float64Array(0);
   private radii: Float64Array = new Float64Array(0);
+  private land: Uint8Array = new Uint8Array(0);
 
   build(terrain: TerrainData): THREE.Group {
-    const { vertexCount, elevations, dirs, faces } = terrain;
+    const { vertexCount, elevations, dirs, land, faces } = terrain;
 
     const radii = new Float64Array(vertexCount);
     for (let v = 0; v < vertexCount; v++) {
@@ -52,6 +53,7 @@ export class IcosphereGlobe implements GlobeBuilder {
     }
     this.dirs = dirs;
     this.radii = radii;
+    this.land = land;
 
     // Non-indexed: per-face color requires each triangle to own its three
     // vertices (an indexed icosphere shares each vertex among ~6 faces, which
@@ -110,27 +112,43 @@ export class IcosphereGlobe implements GlobeBuilder {
     return group;
   }
 
-  /** Terrain radius at (lat, lng), via nearest baked vertex — used to sit
-   * hometown markers on the actual surface instead of a fixed height above
-   * the globe. Brute-force over ~41k vertices is fine here: it's only called
-   * once per marker (~45 total), not per frame. */
+  /** Terrain radius at (lat, lng), via nearest baked *land* vertex — used to
+   * sit hometown markers on the actual ground. Restricted to land vertices,
+   * not just the nearest vertex of any kind, because a hometown is always a
+   * real place on land, but the icosphere's vertices are sparse (~120km mean
+   * edge — see CLAUDE.md): the angularly-nearest vertex to a coastal
+   * hometown can be an offshore *ocean* vertex, whose SEA_RELIEF_SCALE
+   * radius sits below GLOBE_RADIUS and plants the marker's base below the
+   * visible coastline at that point — sometimes low enough to be entirely
+   * hidden under the terrain mesh. Falls back to the nearest vertex of any
+   * kind only if the mesh has no land vertices at all (never true for real
+   * terrain data — this is just so the method can't return nothing).
+   *
+   * Brute-force over ~41k vertices is fine here: it's only called once per
+   * marker (~45 total), not per frame. */
   terrainRadiusAt(lat: number, lng: number): number {
     const count = this.radii.length;
     if (count === 0) return GLOBE_RADIUS;
 
     const target = latLngToVec3(lat, lng, 1);
-    let bestDot = -Infinity;
-    let bestIdx = 0;
+    let bestLandDot = -Infinity;
+    let bestLandIdx = -1;
+    let bestAnyDot = -Infinity;
+    let bestAnyIdx = 0;
     for (let v = 0; v < count; v++) {
       const dot =
         this.dirs[v * 3] * target.x +
         this.dirs[v * 3 + 1] * target.y +
         this.dirs[v * 3 + 2] * target.z;
-      if (dot > bestDot) {
-        bestDot = dot;
-        bestIdx = v;
+      if (dot > bestAnyDot) {
+        bestAnyDot = dot;
+        bestAnyIdx = v;
+      }
+      if (this.land[v] && dot > bestLandDot) {
+        bestLandDot = dot;
+        bestLandIdx = v;
       }
     }
-    return this.radii[bestIdx];
+    return this.radii[bestLandIdx >= 0 ? bestLandIdx : bestAnyIdx];
   }
 }

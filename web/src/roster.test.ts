@@ -20,6 +20,7 @@ function makeLocation(overrides: Partial<Location> = {}): Location {
     hometown: 'Burlington, VT',
     lat: 44.48,
     lng: -73.21,
+    population: null,
     count: 1,
     players: [makePlayer()],
     ...overrides,
@@ -57,6 +58,7 @@ describe('createRosterView', () => {
   it('starts with no selection', () => {
     const view = createRosterView(makeData([makeLocation()]), 'all');
     expect(view.selectedIndex).toBeNull();
+    expect(view.selectedClusterIndex).toBeNull();
   });
 
   it('flattens locations into one roster entry per player, in locations order', () => {
@@ -74,32 +76,60 @@ describe('createRosterView', () => {
     expect(view.roster.map((e) => e.player.name)).toEqual(['P1', 'P2', 'P3']);
   });
 
-  it("every entry's locationIndex indexes the same view's locations array, round-tripping to the right hometown", () => {
+  it("every entry's clusterIndex indexes the same view's clusters array, and its location is a member of that cluster", () => {
     const locs = [
-      makeLocation({ hometown: 'A' }),
-      makeLocation({ hometown: 'B', players: [makePlayer(), makePlayer()], count: 2 }),
+      makeLocation({ hometown: 'A', lat: 10, lng: 10 }),
+      makeLocation({
+        hometown: 'B',
+        lat: -30,
+        lng: 140,
+        players: [makePlayer(), makePlayer()],
+        count: 2,
+      }),
     ];
     const view = createRosterView(makeData(locs), 'all');
 
     for (const entry of view.roster) {
-      expect(view.locations[entry.locationIndex]).toBe(entry.location);
+      expect(view.clusters[entry.clusterIndex].locations).toContain(entry.location);
     }
+    // A and B are far enough apart (opposite hemispheres) that they must
+    // land in different clusters.
+    const clusterIndexFor = (hometown: string) =>
+      view.roster.find((e) => e.location.hometown === hometown)!.clusterIndex;
+    expect(clusterIndexFor('A')).not.toBe(clusterIndexFor('B'));
   });
 
-  it('gives two consecutive roster entries sharing one locationIndex for a 2-player hometown', () => {
+  it('gives two consecutive roster entries sharing one clusterIndex for a 2-player hometown', () => {
     const shared = makeLocation({
       hometown: 'Hopkinton, MA',
+      lat: 42.23,
+      lng: -71.52,
       players: [makePlayer({ name: 'A' }), makePlayer({ name: 'B' })],
       count: 2,
     });
-    const view = createRosterView(makeData([makeLocation({ hometown: 'Solo' }), shared]), 'all');
+    const solo = makeLocation({ hometown: 'Solo', lat: 34.05, lng: -118.24 }); // Los Angeles — far away
+    const view = createRosterView(makeData([solo, shared]), 'all');
 
     const sharedEntries = view.roster.filter((e) => e.location.hometown === 'Hopkinton, MA');
     expect(sharedEntries).toHaveLength(2);
-    expect(sharedEntries[0].locationIndex).toBe(sharedEntries[1].locationIndex);
+    expect(sharedEntries[0].clusterIndex).toBe(sharedEntries[1].clusterIndex);
     // And they're adjacent in roster order, not split apart.
     const indices = view.roster.map((e, i) => (e.location.hometown === 'Hopkinton, MA' ? i : -1)).filter((i) => i >= 0);
     expect(indices[1] - indices[0]).toBe(1);
+  });
+
+  it('assigns every roster entry a slug, deduplicated by jersey number on a name collision', () => {
+    const loc = makeLocation({
+      players: [
+        makePlayer({ name: 'Alex Player', number: '10' }),
+        makePlayer({ name: 'Alex Player', number: '11' }), // same name, different jersey
+      ],
+      count: 2,
+    });
+    const view = createRosterView(makeData([loc]), 'all');
+    const slugs = view.roster.map((e) => e.slug);
+    expect(slugs).toEqual(['alex-player', 'alex-player-11']);
+    expect(new Set(slugs).size).toBe(2);
   });
 
   it('gives empty locations and empty roster when the filter matches nothing', () => {

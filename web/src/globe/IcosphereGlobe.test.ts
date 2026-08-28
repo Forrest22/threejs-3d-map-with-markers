@@ -12,12 +12,17 @@ import type { TerrainData } from './terrain';
 // the binary format for that).
 const SPHERE = buildIcosphere(2);
 
-function makeTerrain(elevations: Int16Array): TerrainData {
+function makeTerrain(elevations: Int16Array, land?: Uint8Array): TerrainData {
   return {
     level: SPHERE.level,
     vertexCount: SPHERE.vertexCount,
     elevations,
-    land: new Uint8Array(SPHERE.vertexCount), // unused by IcosphereGlobe directly
+    // Defaults to all-zero (every vertex "ocean") when the test doesn't
+    // care about land/ocean — see terrainRadiusAt's fallback for why that's
+    // still meaningful: with no land vertices at all, it degrades to plain
+    // nearest-vertex, so tests that never set `land` exercise that fallback
+    // path and don't need to know it exists.
+    land: land ?? new Uint8Array(SPHERE.vertexCount),
     dirs: SPHERE.dirs,
     faces: SPHERE.faces,
   };
@@ -103,6 +108,61 @@ describe('IcosphereGlobe.terrainRadiusAt', () => {
     }
 
     expect(globe.terrainRadiusAt(lat, lng)).toBeCloseTo(GLOBE_RADIUS + relief(elevations[bestIdx]), 9);
+  });
+
+  it('skips an ocean vertex even when it is the single closest, and uses the nearest land vertex instead', () => {
+    // Every vertex is land except `target` itself, which is ocean — so
+    // querying target's own (lat, lng) exercises exactly the coastal-marker
+    // bug this restriction fixes: the angularly-nearest vertex (target,
+    // dot=1) must be skipped in favor of some other, land, vertex.
+    const elevations = flatElevations(0);
+    const target = 9;
+    elevations[target] = -500; // a real ocean depth, not just "not land"
+    const land = new Uint8Array(SPHERE.vertexCount).fill(1);
+    land[target] = 0;
+
+    const globe = new IcosphereGlobe();
+    globe.build(makeTerrain(elevations, land));
+
+    const { lat, lng } = dirToLatLng(
+      SPHERE.dirs[target * 3],
+      SPHERE.dirs[target * 3 + 1],
+      SPHERE.dirs[target * 3 + 2],
+    );
+
+    // Reference: nearest *land* vertex to target's own direction, computed
+    // independently of the method under test.
+    const targetVec = [SPHERE.dirs[target * 3], SPHERE.dirs[target * 3 + 1], SPHERE.dirs[target * 3 + 2]];
+    let bestDot = -Infinity;
+    let bestIdx = -1;
+    for (let v = 0; v < SPHERE.vertexCount; v++) {
+      if (v === target) continue; // the one ocean vertex — must be excluded
+      const dot =
+        SPHERE.dirs[v * 3] * targetVec[0] +
+        SPHERE.dirs[v * 3 + 1] * targetVec[1] +
+        SPHERE.dirs[v * 3 + 2] * targetVec[2];
+      if (dot > bestDot) {
+        bestDot = dot;
+        bestIdx = v;
+      }
+    }
+
+    const result = globe.terrainRadiusAt(lat, lng);
+    // Must not be target's own (ocean, sunken) radius...
+    expect(result).not.toBeCloseTo(GLOBE_RADIUS + relief(-500), 9);
+    // ...and must be the nearest land vertex's (elevation 0) radius instead.
+    expect(result).toBeCloseTo(GLOBE_RADIUS + relief(elevations[bestIdx]), 9);
+  });
+
+  it('falls back to the nearest vertex of any kind when the mesh has no land vertices at all', () => {
+    const elevations = flatElevations(0);
+    elevations[3] = 1234;
+    const land = new Uint8Array(SPHERE.vertexCount); // all-ocean
+    const globe = new IcosphereGlobe();
+    globe.build(makeTerrain(elevations, land));
+
+    const { lat, lng } = dirToLatLng(SPHERE.dirs[3 * 3], SPHERE.dirs[3 * 3 + 1], SPHERE.dirs[3 * 3 + 2]);
+    expect(globe.terrainRadiusAt(lat, lng)).toBeCloseTo(GLOBE_RADIUS + relief(1234), 9);
   });
 });
 

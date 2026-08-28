@@ -1,180 +1,314 @@
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { latLngToVec3 } from '../lib/geo';
-import type { Location, Player } from '../roster';
+import type { Cluster } from '../lib/cluster';
 import { HometownMarkers } from './HometownMarkers';
 
-const SPIKE_HEIGHT = 0.05;
-const SPIKE_EMBED = 0.004;
+const POLE_HEIGHT = 0.032;
+const MARKER_EMBED = 0.004;
 
 function scaleForCount(count: number): number {
   return 1 + Math.log(count) * 0.4;
 }
 
-function heightForCount(count: number): number {
-  return SPIKE_HEIGHT * scaleForCount(count);
+function poleHeightForCount(count: number): number {
+  return POLE_HEIGHT * scaleForCount(count);
 }
 
-function makePlayer(overrides: Partial<Player> = {}): Player {
+function makeCluster(overrides: Partial<Cluster> = {}): Cluster {
   return {
-    name: 'Alex Player',
-    number: '10',
-    position: 'MF',
-    college: 'UVM',
-    photo_url: null,
-    team: 'men',
-    photo: null,
+    lat: 44.48,
+    lng: -73.21,
+    title: 'Burlington, VT',
+    slug: 'burlington-vt',
+    count: 1,
+    locations: [],
     ...overrides,
   };
 }
 
-function makeLocation(overrides: Partial<Location> = {}): Location {
+/** Local-space (pre-quaternion) height of a pole mesh, via its bounding box. */
+function localHeight(mesh: THREE.Mesh): number {
+  mesh.geometry.computeBoundingBox();
+  const box = mesh.geometry.boundingBox!;
+  return box.max.y - box.min.y;
+}
+
+function worldPositionOf(object: THREE.Object3D): THREE.Vector3 {
+  object.updateWorldMatrix(true, false);
+  const out = new THREE.Vector3();
+  object.getWorldPosition(out);
+  return out;
+}
+
+/** Every marker contributes two raycastable objects (pole + flag), in the
+ * order build() pushes them — see getMeshes()'s doc comment. */
+function polesAndFlags(markers: HometownMarkers): { poles: THREE.Mesh[]; flags: THREE.Mesh[] } {
+  const meshes = markers.getMeshes();
+  const half = meshes.length / 2;
   return {
-    hometown: 'Burlington, VT',
-    lat: 44.48,
-    lng: -73.21,
-    count: 1,
-    players: [makePlayer()],
-    ...overrides,
+    poles: meshes.slice(0, half) as THREE.Mesh[],
+    flags: meshes.slice(half) as THREE.Mesh[],
   };
 }
 
 describe('HometownMarkers.build', () => {
-  it('produces one 5-sided cone spike per location, addressable via getLocation/getIndexOf', () => {
-    const locs = [makeLocation(), makeLocation({ hometown: 'Boston, MA', lat: 42.36, lng: -71.06 })];
+  it('produces a pole and a flag per cluster, both addressable via getCluster/getIndexOf', () => {
+    const clusters = [makeCluster(), makeCluster({ title: 'Boston, MA', lat: 42.36, lng: -71.06 })];
     const markers = new HometownMarkers();
-    markers.build(locs, () => 1.0);
+    markers.build(clusters, () => 1.0);
 
     const meshes = markers.getMeshes();
-    expect(meshes).toHaveLength(2);
-    expect(markers.getLocation(meshes[0])?.hometown).toBe(locs[0].hometown);
-    expect(markers.getLocation(meshes[1])?.hometown).toBe(locs[1].hometown);
-    expect(markers.getIndexOf(meshes[0])).toBe(0);
-    expect(markers.getIndexOf(meshes[1])).toBe(1);
-    expect(markers.getLocationAt(1)?.hometown).toBe(locs[1].hometown);
+    expect(meshes).toHaveLength(4); // 2 poles + 2 flags
+    const { poles, flags } = polesAndFlags(markers);
+    expect(markers.getCluster(poles[0])?.title).toBe(clusters[0].title);
+    expect(markers.getCluster(flags[0])?.title).toBe(clusters[0].title);
+    expect(markers.getCluster(poles[1])?.title).toBe(clusters[1].title);
+    expect(markers.getIndexOf(poles[0])).toBe(0);
+    expect(markers.getIndexOf(flags[0])).toBe(0);
+    expect(markers.getIndexOf(poles[1])).toBe(1);
+    expect(markers.getClusterAt(1)?.title).toBe(clusters[1].title);
   });
 
-  it('uses a flat-shaded gold 5-sided cone, not the old icosahedron gem', () => {
+  it('parents the flag to its pole, not to the group directly', () => {
     const markers = new HometownMarkers();
-    markers.build([makeLocation()], () => 1.0);
+    markers.build([makeCluster()], () => 1.0);
 
-    const [mesh] = markers.getMeshes();
-    const material = mesh.material as THREE.MeshLambertMaterial;
+    const { poles, flags } = polesAndFlags(markers);
+    expect(flags[0].parent).toBe(poles[0]);
+  });
+
+  it('uses a flat-shaded white pole by default, not a saturated color', () => {
+    const markers = new HometownMarkers();
+    markers.build([makeCluster()], () => 1.0);
+
+    const { poles } = polesAndFlags(markers);
+    const material = poles[0].material as THREE.MeshLambertMaterial;
     expect(material.flatShading).toBe(true);
-    expect(material.color.getHex()).toBe(0xfce200);
-    // ConeGeometry(r, h, 5, 1): verified directly against three.js — 23
-    // unique positions (side + cap), 30 indices (10 triangles: 5 side + 5 cap).
-    expect(mesh.geometry.attributes.position.count).toBe(23);
-    expect(mesh.geometry.index?.count).toBe(30);
+    expect(material.color.getHex()).toBe(0xffffff);
+    expect(material.color.getHex()).not.toBe(0x2ea8ff); // not the selected blue either
   });
 
-  it('orients each spike along the outward surface normal at its hometown', () => {
-    const loc = makeLocation({ lat: 20, lng: 130 });
+  it('gives the flag a real box geometry (not a paper-thin plane)', () => {
     const markers = new HometownMarkers();
-    markers.build([loc], () => 1.0);
+    markers.build([makeCluster()], () => 1.0);
 
-    const [mesh] = markers.getMeshes();
-    const dir = latLngToVec3(loc.lat, loc.lng, 1).normalize();
-
-    // The mesh's own +Y axis, rotated by its quaternion, should point along dir.
-    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(mesh.quaternion);
-    expect(up.x).toBeCloseTo(dir.x, 9);
-    expect(up.y).toBeCloseTo(dir.y, 9);
-    expect(up.z).toBeCloseTo(dir.z, 9);
-
-    // And the marker sits out along that same direction from the globe center.
-    const posDir = mesh.position.clone().normalize();
-    expect(posDir.x).toBeCloseTo(dir.x, 9);
-    expect(posDir.y).toBeCloseTo(dir.y, 9);
-    expect(posDir.z).toBeCloseTo(dir.z, 9);
+    const { flags } = polesAndFlags(markers);
+    // THREE.BoxGeometry: 4 vertices per face × 6 faces, 6 indices per face.
+    expect(flags[0].geometry.attributes.position.count).toBe(24);
+    expect(flags[0].geometry.index?.count).toBe(36);
   });
 
-  it('seats the spike at terrainRadiusAt(...) + height/2 - SPIKE_EMBED', () => {
+  it('gives only the front/back (crest) faces a texture, on both map and emissiveMap', () => {
+    const markers = new HometownMarkers();
+    markers.build([makeCluster()], () => 1.0);
+
+    const { flags } = polesAndFlags(markers);
+    const materials = flags[0].material as THREE.MeshLambertMaterial[];
+    expect(materials).toHaveLength(6); // BoxGeometry's 6 default face groups
+    // Groups 0-3 are the plain edges; 4 and 5 (front, back) carry the crest.
+    for (const edge of materials.slice(0, 4)) {
+      expect(edge.map).toBeNull();
+    }
+    for (const crest of materials.slice(4)) {
+      expect(crest.map).not.toBeNull();
+      expect(crest.emissiveMap).not.toBeNull();
+    }
+  });
+
+  it("gives the flag's edges a constant fabric color, not white or the crest texture", () => {
+    const markers = new HometownMarkers();
+    markers.build([makeCluster()], () => 1.0);
+
+    const { flags } = polesAndFlags(markers);
+    const materials = flags[0].material as THREE.MeshLambertMaterial[];
+    expect(materials[0].color.getHexString()).toBe('fff8eb');
+  });
+
+  it("orients each pole's local +Y along the outward surface normal, and +X east", () => {
+    const cluster = makeCluster({ lat: 0, lng: 0 });
+    const markers = new HometownMarkers();
+    markers.build([cluster], () => 1.0);
+
+    const { poles } = polesAndFlags(markers);
+    const pole = poles[0];
+    const n = latLngToVec3(cluster.lat, cluster.lng, 1).normalize();
+
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(pole.quaternion);
+    expect(up.x).toBeCloseTo(n.x, 9);
+    expect(up.y).toBeCloseTo(n.y, 9);
+    expect(up.z).toBeCloseTo(n.z, 9);
+
+    // East at lat 0/lng 0, under latLngToVec3's convention, is -Z (verified
+    // by nudging lng and observing which way n moves — see the plan/comment
+    // in HometownMarkers.ts).
+    const east = new THREE.Vector3(1, 0, 0).applyQuaternion(pole.quaternion);
+    expect(east.x).toBeCloseTo(0, 9);
+    expect(east.y).toBeCloseTo(0, 9);
+    expect(east.z).toBeCloseTo(-1, 9);
+
+    const posDir = pole.position.clone().normalize();
+    expect(posDir.x).toBeCloseTo(n.x, 9);
+    expect(posDir.y).toBeCloseTo(n.y, 9);
+    expect(posDir.z).toBeCloseTo(n.z, 9);
+  });
+
+  it('produces an orthonormal (non-degenerate) pole basis at the exact pole (fallback east)', () => {
+    // At lat=90, n is exactly (0,1,0) — cross(WORLD_UP, n) is exactly zero,
+    // which is the fallback branch (east.set(1, 0, 0)) in HometownMarkers.ts.
+    const cluster = makeCluster({ lat: 90, lng: 12 });
+    const markers = new HometownMarkers();
+    markers.build([cluster], () => 1.0);
+
+    const { poles } = polesAndFlags(markers);
+    const m = new THREE.Matrix4().makeRotationFromQuaternion(poles[0].quaternion);
+    const det = m.determinant();
+    expect(det).toBeCloseTo(1, 6); // a proper rotation, not a mirrored/degenerate basis
+  });
+
+  it('produces an orthonormal pole basis near (but not at) the pole too', () => {
+    const cluster = makeCluster({ lat: 89.9, lng: 12 });
+    const markers = new HometownMarkers();
+    markers.build([cluster], () => 1.0);
+
+    const { poles } = polesAndFlags(markers);
+    const m = new THREE.Matrix4().makeRotationFromQuaternion(poles[0].quaternion);
+    expect(m.determinant()).toBeCloseTo(1, 6);
+  });
+
+  it('seats the pole base at terrainRadiusAt(...) - MARKER_EMBED', () => {
     const terrainRadius = 1.02;
     const markers = new HometownMarkers();
-    markers.build([makeLocation({ count: 1 })], () => terrainRadius);
+    markers.build([makeCluster({ count: 1 })], () => terrainRadius);
 
-    const [mesh] = markers.getMeshes();
-    const expectedRadius = terrainRadius + heightForCount(1) / 2 - SPIKE_EMBED;
-    expect(mesh.position.length()).toBeCloseTo(expectedRadius, 9);
+    const { poles } = polesAndFlags(markers);
+    const expectedRadius = terrainRadius - MARKER_EMBED;
+    expect(poles[0].position.length()).toBeCloseTo(expectedRadius, 9);
   });
 
-  it('makes a count=2 spike taller (and its base wider) than a count=1 spike', () => {
+  it('makes a count=2 pole taller (and standing farther out) than a count=1 pole', () => {
     const markers = new HometownMarkers();
     markers.build(
-      [
-        makeLocation({ hometown: 'A', count: 1 }),
-        makeLocation({ hometown: 'B', count: 2, players: [makePlayer(), makePlayer({ name: 'B' })] }),
-      ],
+      [makeCluster({ title: 'A', count: 1 }), makeCluster({ title: 'B', count: 2 })],
       () => 1.0,
     );
-    const [meshA, meshB] = markers.getMeshes();
-    expect(meshB.position.length()).toBeGreaterThan(meshA.position.length());
-
-    const geomA = (meshA.geometry as THREE.ConeGeometry).parameters;
-    const geomB = (meshB.geometry as THREE.ConeGeometry).parameters;
-    expect(geomB.height).toBeGreaterThan(geomA.height);
-    expect(geomB.radius).toBeGreaterThan(geomA.radius);
+    const { poles } = polesAndFlags(markers);
+    expect(localHeight(poles[1])).toBeGreaterThan(localHeight(poles[0]));
+    expect(poleHeightForCount(2)).toBeGreaterThan(poleHeightForCount(1));
   });
 
-  it('disposes previous meshes and does not leak them on rebuild', () => {
+  it('makes a count=2 flag bigger than a count=1 flag', () => {
     const markers = new HometownMarkers();
-    markers.build([makeLocation(), makeLocation({ hometown: 'Boston, MA' })], () => 1.0);
-    const firstRound = markers.getMeshes();
-    const disposeGeomSpy = vi.spyOn(firstRound[0].geometry, 'dispose');
-    const disposeMatSpy = vi.spyOn(firstRound[0].material as THREE.Material, 'dispose');
+    markers.build(
+      [makeCluster({ title: 'A', count: 1 }), makeCluster({ title: 'B', count: 2 })],
+      () => 1.0,
+    );
+    const { flags } = polesAndFlags(markers);
+    flags[0].geometry.computeBoundingBox();
+    flags[1].geometry.computeBoundingBox();
+    const widthA = flags[0].geometry.boundingBox!.max.x - flags[0].geometry.boundingBox!.min.x;
+    const widthB = flags[1].geometry.boundingBox!.max.x - flags[1].geometry.boundingBox!.min.x;
+    expect(widthB).toBeGreaterThan(widthA);
+  });
 
-    markers.build([makeLocation()], () => 1.0);
+  it('disposes previous poles/flags (both flag materials) and does not leak them on rebuild', () => {
+    const markers = new HometownMarkers();
+    markers.build([makeCluster(), makeCluster({ title: 'Boston, MA' })], () => 1.0);
+    const { poles: firstPoles, flags: firstFlags } = polesAndFlags(markers);
+    const flagMaterials = firstFlags[0].material as THREE.MeshLambertMaterial[];
+    const disposeGeomSpy = vi.spyOn(firstPoles[0].geometry, 'dispose');
+    const disposeMatSpy = vi.spyOn(firstPoles[0].material as THREE.Material, 'dispose');
+    const disposeFlagGeomSpy = vi.spyOn(firstFlags[0].geometry, 'dispose');
+    // index 0 is an edge material, index 4 the crest material — distinct
+    // instances (see materialsOf's dedup), both must be disposed.
+    const disposeEdgeMatSpy = vi.spyOn(flagMaterials[0], 'dispose');
+    const disposeCrestMatSpy = vi.spyOn(flagMaterials[4], 'dispose');
+
+    markers.build([makeCluster()], () => 1.0);
 
     expect(disposeGeomSpy).toHaveBeenCalledOnce();
     expect(disposeMatSpy).toHaveBeenCalledOnce();
-    expect(markers.getMeshes()).toHaveLength(1);
-    expect(markers.getMeshes()).not.toContain(firstRound[0]);
-    expect(markers.getMeshes()).not.toContain(firstRound[1]);
+    expect(disposeFlagGeomSpy).toHaveBeenCalledOnce();
+    expect(disposeEdgeMatSpy).toHaveBeenCalledOnce();
+    expect(disposeCrestMatSpy).toHaveBeenCalledOnce();
+    expect(markers.getMeshes()).toHaveLength(2); // 1 pole + 1 flag
+    expect(markers.getMeshes()).not.toContain(firstPoles[0]);
+    expect(markers.getMeshes()).not.toContain(firstPoles[1]);
   });
 
   it('falls back to flat GLOBE_RADIUS positioning when no terrainRadiusAt is given', () => {
     const markers = new HometownMarkers();
-    markers.build([makeLocation({ count: 1 })]);
+    markers.build([makeCluster({ count: 1 })]);
 
-    const [mesh] = markers.getMeshes();
-    const expectedRadius = 1.0 + heightForCount(1) / 2 - SPIKE_EMBED;
-    expect(mesh.position.length()).toBeCloseTo(expectedRadius, 9);
+    const { poles } = polesAndFlags(markers);
+    const expectedRadius = 1.0 - MARKER_EMBED;
+    expect(poles[0].position.length()).toBeCloseTo(expectedRadius, 9);
   });
 });
 
 describe('HometownMarkers.setSelected', () => {
-  it('enlarges the selected mesh and restores the previously selected one', () => {
+  it('enlarges the pole and carries the flag along with it (no detachment)', () => {
     const markers = new HometownMarkers();
-    markers.build([makeLocation(), makeLocation({ hometown: 'Boston, MA' })], () => 1.0);
-    const [meshA, meshB] = markers.getMeshes();
+    markers.build([makeCluster()], () => 1.0);
+    const { poles, flags } = polesAndFlags(markers);
+    const restWorldPos = worldPositionOf(flags[0]);
 
     markers.setSelected(0);
-    expect(meshA.scale.x).toBeGreaterThan(1);
-    expect(meshB.scale.x).toBe(1);
+    const selectedWorldPos = worldPositionOf(flags[0]);
 
-    markers.setSelected(1);
-    expect(meshA.scale.x).toBe(1);
-    expect(meshB.scale.x).toBeGreaterThan(1);
+    expect(poles[0].scale.x).toBeGreaterThan(1);
+    // The flag is a child of the pole, so scaling the pole moves the flag's
+    // world position outward with it — this is the "detachment bug" the
+    // parenting fix addresses; it would fail if the flag were still
+    // world-positioned independently of its pole.
+    expect(selectedWorldPos.length()).toBeGreaterThan(restWorldPos.length());
   });
 
-  it('clears the selection entirely when passed null', () => {
+  it('blues the selected pole and its flag crest, restoring the previously selected one to white', () => {
     const markers = new HometownMarkers();
-    markers.build([makeLocation()], () => 1.0);
-    const [mesh] = markers.getMeshes();
+    markers.build([makeCluster(), makeCluster({ title: 'Boston, MA' })], () => 1.0);
+    const { poles, flags } = polesAndFlags(markers);
+    const poleColor = (mesh: THREE.Mesh) => (mesh.material as THREE.MeshLambertMaterial).color.getHex();
+    // Crest faces are groups 4/5; either reflects the same shared crest
+    // material instance.
+    const flagCrestTint = (mesh: THREE.Mesh) =>
+      (mesh.material as THREE.MeshLambertMaterial[])[4].color.getHex();
+    const flagEdgeColor = (mesh: THREE.Mesh) =>
+      (mesh.material as THREE.MeshLambertMaterial[])[0].color.getHex();
+
+    markers.setSelected(0);
+    expect(poleColor(poles[0])).toBe(0x2ea8ff);
+    expect(flagCrestTint(flags[0])).toBe(0xcfe9ff);
+    expect(flagEdgeColor(flags[0])).toBe(0xfff8eb); // edge trim never tints
+    expect(poleColor(poles[1])).toBe(0xffffff);
+    expect(flagCrestTint(flags[1])).toBe(0xffffff);
+
+    markers.setSelected(1);
+    expect(poleColor(poles[0])).toBe(0xffffff);
+    expect(flagCrestTint(flags[0])).toBe(0xffffff);
+    expect(poleColor(poles[1])).toBe(0x2ea8ff);
+    expect(flagCrestTint(flags[1])).toBe(0xcfe9ff);
+  });
+
+  it('clears the selection entirely when passed null, including the color', () => {
+    const markers = new HometownMarkers();
+    markers.build([makeCluster()], () => 1.0);
+    const { poles, flags } = polesAndFlags(markers);
 
     markers.setSelected(0);
     markers.setSelected(null);
-    expect(mesh.scale.x).toBe(1);
+    expect(poles[0].scale.x).toBe(1);
+    expect((poles[0].material as THREE.MeshLambertMaterial).color.getHex()).toBe(0xffffff);
+    expect((flags[0].material as THREE.MeshLambertMaterial[])[4].color.getHex()).toBe(0xffffff);
   });
 
   it('leaves nothing selected after a rebuild', () => {
     const markers = new HometownMarkers();
-    markers.build([makeLocation(), makeLocation({ hometown: 'Boston, MA' })], () => 1.0);
+    markers.build([makeCluster(), makeCluster({ title: 'Boston, MA' })], () => 1.0);
     markers.setSelected(0);
 
-    markers.build([makeLocation()], () => 1.0);
-    const [mesh] = markers.getMeshes();
-    expect(mesh.scale.x).toBe(1);
+    markers.build([makeCluster()], () => 1.0);
+    const { poles } = polesAndFlags(markers);
+    expect(poles[0].scale.x).toBe(1);
   });
 });

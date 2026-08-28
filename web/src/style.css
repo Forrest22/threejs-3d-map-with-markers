@@ -33,10 +33,60 @@ body {
   height: 100vh;
 }
 
+/* Positioning context for the zoom controls, which need to sit over the
+   globe specifically (not the whole viewport, and not the panel) —
+   #globe-canvas itself can't be that context, since its box is exactly the
+   canvas's drawing buffer. */
+#globe-pane {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
 #globe-canvas {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.zoom-controls {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  z-index: 1;
+}
+
+.zoom-btn {
+  width: 36px;
+  height: 36px;
+  background: rgba(12, 32, 26, 0.7);
+  border: 1px solid rgba(254, 248, 235, 0.15);
+  color: var(--vg-cream);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+.zoom-btn:first-child {
+  border-radius: 8px 8px 0 0;
+}
+
+.zoom-btn:last-child {
+  border-radius: 0 0 8px 8px;
+  border-top: none;
+}
+
+.zoom-btn:hover {
+  border-color: var(--vg-green);
+  color: var(--vg-green);
+}
+
+.zoom-btn:active {
+  background: rgba(12, 32, 26, 0.9);
 }
 
 #panel {
@@ -141,6 +191,46 @@ body {
   color: var(--vg-cream);
   opacity: 0.6;
   margin-bottom: 12px;
+}
+
+/* Cluster-list mode (main.ts's renderCluster) — shown when a marker
+   represents several nearby hometowns merged together (lib/cluster.ts). */
+.panel-back {
+  display: block;
+  background: none;
+  border: none;
+  color: var(--vg-cream);
+  opacity: 0.6;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0 0 12px;
+  margin: 0;
+}
+
+.panel-back:hover {
+  opacity: 1;
+  color: var(--vg-green);
+}
+
+.cluster-header {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--vg-gold);
+  margin-bottom: 4px;
+}
+
+.cluster-group-label td {
+  padding-top: 12px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--vg-cream);
+  opacity: 0.45;
+  border-bottom: none;
+}
+
+.cluster-group-label:first-child td {
+  padding-top: 6px;
 }
 
 .player-card {
@@ -314,6 +404,10 @@ body {
 
 .panel-footer {
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   padding: 12px 20px;
   border-top: 1px solid rgba(254, 248, 235, 0.1);
   font-size: 10px;
@@ -322,9 +416,21 @@ body {
   opacity: 0.4;
 }
 
+.panel-footer p {
+  margin: 0;
+}
+
 .panel-footer a {
   color: var(--vg-green);
   opacity: 1;
+}
+
+.footer-github {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 /* ── Mobile ────────────────────────────────────────────────────────────── */
@@ -338,5 +444,10 @@ body {
   #panel {
     border-left: none;
     border-top: 1px solid rgba(254, 248, 235, 0.1);
+  }
+
+  .panel-footer {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

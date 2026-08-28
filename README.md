@@ -12,13 +12,20 @@ flies to their hometown as you go.
 - **Real terrain.** The globe is a low-poly icosphere with actual per-vertex elevation and
   bathymetry baked in from ETOPO5, land/ocean from Natural Earth's 110m polygons — exaggerated well
   past realism so mountain ranges and ocean trenches read clearly at a glance.
-- **One marker per hometown**, sized to how many players share it, positioned on the actual terrain
-  surface (not a fixed height above the globe) so it never floats over a coastline or buries itself
-  in a mountain.
+- **Nearby hometowns cluster into one marker**, sized to how many players are behind it, so a real
+  roster's tightly-packed hometowns don't visually collide into an unclickable blob. Markers are
+  corner flags — a white pole topped with a small crest flag rigidly mounted to it, blue when
+  selected — planted on the actual terrain surface (not a fixed height above the globe) so a
+  marker never floats over a coastline or sinks below one.
 - **Three ways to browse the roster**, all kept in sync: click a marker, click a row in the panel's
   player table, or use the arrow keys — any of them flies the camera to that player's hometown and
   enlarges their marker. The team filter (All / Men's / Women's) re-sorts and re-filters both the
   table and the markers together.
+- **Deep-linkable.** Every player, hometown cluster, and team filter has its own URL
+  (`#/player/…`, `#/area/…`, `#/team/…`) — share a link and it opens straight to that player's
+  card or cluster's list, camera already in position, no click-through required.
+- **Mobile friendly.** The layout reflows to a stacked globe-over-panel view on narrow screens,
+  with the same marker taps, table rows, and filters as desktop.
 - **Offline-first geocoding.** Hometowns resolve against a local GeoNames index first, falling back
   to a rate-limited Nominatim (OpenStreetMap) lookup only for what the offline index can't find —
   and every result is cached, so re-running the pipeline against an unchanged roster makes zero

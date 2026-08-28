@@ -2,561 +2,673 @@
   "Central Valley, NY": {
     "lat": 41.33176,
     "lng": -74.12098,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 1810
   },
   "Acton, MA": {
     "lat": 42.48509,
     "lng": -71.43284,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Portland, OR": {
     "lat": 45.52345,
     "lng": -122.67621,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 652503
   },
   "Winchester, MA": {
     "lat": 42.45232,
     "lng": -71.137,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 21374
   },
   "Millbrae, CA": {
     "lat": 37.59855,
     "lng": -122.38719,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 22795
   },
   "Canberra, Australia": {
     "lat": -35.28346,
     "lng": 149.12807,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 367752
   },
   "Hopkinton, MA": {
     "lat": 42.22871,
     "lng": -71.52256,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 2550
   },
   "Sheffield, England": {
     "lat": 53.38297,
     "lng": -1.4659,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 556500
   },
   "Calgary, Alberta": {
     "lat": 51.05011,
     "lng": -114.08529,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 1306784
   },
   "Salisbury, CT": {
     "lat": 35.67097,
     "lng": -80.47423,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Lake Oswego, OR": {
     "lat": 45.42067,
     "lng": -122.67065,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 38496
   },
   "San Diego, CA": {
     "lat": 32.71571,
     "lng": -117.16472,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Perkasie, PA": {
     "lat": 40.37205,
     "lng": -75.29268,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 8471
   },
   "Grafton, MA": {
     "lat": 42.20704,
     "lng": -71.68562,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 16583
   },
   "Brookline, MA": {
     "lat": 42.33176,
     "lng": -71.12116,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "New Berlin, WI": {
     "lat": 42.9764,
     "lng": -88.10842,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 39825
   },
   "Cohasset, MA": {
     "lat": 42.24177,
     "lng": -70.80365,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 7388
   },
   "Olney, MD": {
     "lat": 39.15316,
     "lng": -77.06692,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 33844
   },
   "Dedham, MA": {
     "lat": 42.24177,
     "lng": -71.16616,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 24729
   },
   "Birmingham, AL": {
     "lat": 33.52066,
     "lng": -86.80249,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 196357
   },
   "Meridian, ID": {
     "lat": 43.61211,
     "lng": -116.39151,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 90739
   },
   "Downers Grove, IL": {
     "lat": 41.80892,
     "lng": -88.01117,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 49732
   },
   "Palo Alto, CA": {
     "lat": 37.44188,
     "lng": -122.14302,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 66853
   },
   "Colchester, Vermont": {
     "lat": 51.88921,
     "lng": 0.90421,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 130245
   },
   "West Chester, PA": {
     "lat": 39.96097,
     "lng": -75.60804,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 19842
   },
   "Greenville, NC": {
     "lat": 35.61266,
     "lng": -77.36635,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 90597
   },
   "Landenberg, PA": {
     "lat": 39.77733,
     "lng": -75.77133,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 11757
   },
   "Easton, CT": {
     "lat": 41.25287,
     "lng": -73.29734,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 7625
   },
   "Southwest Harbor, ME": {
     "lat": 44.2797546,
     "lng": -68.3259069,
-    "src": "nominatim"
+    "src": "nominatim",
+    "population": null
   },
   "Waterbury Center, Vermont": {
     "lat": 44.3786095,
     "lng": -72.7193238,
-    "src": "nominatim"
+    "src": "nominatim",
+    "population": null
   },
   "Courtice, Ontario": {
     "lat": 43.9117719,
     "lng": -78.7780464,
-    "src": "nominatim"
+    "src": "nominatim",
+    "population": null
   },
   "Alsdorf, Germany": {
     "lat": 50.87673,
     "lng": 6.16399,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Wake Forest, NC": {
     "lat": 35.97987,
     "lng": -78.50972,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Edmonton, Canada": {
     "lat": 53.55014,
     "lng": -113.46871,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Redmond, WA": {
     "lat": 47.67399,
     "lng": -122.12151,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Drammen, Norway": {
     "lat": 59.74389,
     "lng": 10.20449,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Nottingham, England": {
     "lat": 52.9536,
     "lng": -1.15047,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Renton, WA": {
     "lat": 47.48288,
     "lng": -122.21707,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Apex, NC": {
     "lat": 35.73265,
     "lng": -78.85029,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Melbourne, Australia": {
     "lat": -37.814,
     "lng": 144.96332,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Turin, Italy": {
     "lat": 45.07049,
     "lng": 7.68682,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Vancouver, Canada": {
     "lat": 49.24966,
     "lng": -123.11934,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Guildford, England": {
     "lat": 51.23536,
     "lng": -0.57427,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Longwood, FL": {
     "lat": 28.70305,
     "lng": -81.3384,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "San Benito, TX": {
     "lat": 26.13258,
     "lng": -97.6311,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Frankfurt, Germany": {
     "lat": 50.1106444,
     "lng": 8.6820917,
-    "src": "nominatim"
+    "src": "nominatim",
+    "population": null
   },
   "Burlington, Vermont": {
     "lat": 43.38621,
     "lng": -79.83713,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Bailleau-Armenonville, France": {
     "lat": 48.5307669,
     "lng": 1.6352795,
-    "src": "nominatim"
+    "src": "nominatim",
+    "population": null
   },
   "Cerritos, CA": {
     "lat": 33.85835,
     "lng": -118.06479,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Chelsea, Quebec": {
     "lat": 51.48755,
     "lng": -0.16936,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Windham, NH": {
     "lat": 42.80064,
     "lng": -71.30423,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Baerum, Norway": {
     "lat": 59.9289639,
     "lng": 10.4997108,
-    "src": "nominatim"
+    "src": "nominatim",
+    "population": null
   },
   "Oslo, Norway": {
     "lat": 59.91273,
     "lng": 10.74609,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Brooklyn, NY": {
     "lat": 40.6501,
     "lng": -73.94958,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Dunstable, MA": {
     "lat": 42.67509,
     "lng": -71.48284,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Cambridge, MA": {
     "lat": 42.3751,
     "lng": -71.10561,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Berwyn, PA": {
     "lat": 40.04483,
     "lng": -75.43881,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Aix-en-Provence, France": {
     "lat": 43.5283,
     "lng": 5.44973,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Stonington, CT": {
     "lat": 44.15619,
     "lng": -68.66669,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Frisco, TX": {
     "lat": 33.15067,
     "lng": -96.82361,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Worcester, MA": {
     "lat": 42.26259,
     "lng": -71.80229,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "London, England": {
     "lat": 51.50853,
     "lng": -0.12574,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 8961989
   },
   "Candiac, Quebec": {
     "lat": 45.38338,
     "lng": -73.51587,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Calais, Vermont": {
     "lat": 50.95194,
     "lng": 1.85635,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Centennial, CO": {
     "lat": 39.57916,
     "lng": -104.87692,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Cincinnati, OH": {
     "lat": 39.12711,
     "lng": -84.51439,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Ottawa, Canada": {
     "lat": 45.41117,
     "lng": -75.69812,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Port Orchard, WA": {
     "lat": 47.54037,
     "lng": -122.63625,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Mableton, GA": {
     "lat": 33.81872,
     "lng": -84.58243,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Milton Keynes, England": {
     "lat": 52.04172,
     "lng": -0.75583,
-    "src": "geonames"
+    "src": "geonames",
+    "population": null
   },
   "Evergreen, CO": {
     "lat": 39.63332,
     "lng": -105.31721,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 9038
   },
   "Vestal, NY": {
     "lat": 42.08507,
     "lng": -76.05381,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 28043
   },
   "Norwich, VT": {
     "lat": 41.52426,
     "lng": -72.07591,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 39899
   },
   "Alexandria, VA": {
     "lat": 38.80484,
     "lng": -77.04692,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 159467
   },
   "Dakar, Senegal": {
     "lat": 14.6937,
     "lng": -17.44406,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 2646503
   },
   "Montreal, Québec": {
     "lat": 45.50884,
     "lng": -73.58781,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 1762949
   },
   "Miami, FL": {
     "lat": 25.77427,
     "lng": -80.19366,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 487014
   },
   "Logroño, Spain": {
     "lat": 42.46615,
     "lng": -2.45115,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 151164
   },
   "Bethesda, MD": {
     "lat": 38.98067,
     "lng": -77.10026,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 60858
   },
   "Porto Alegre, Brazil": {
     "lat": -30.03283,
     "lng": -51.23019,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 1488252
   },
   "Seattle, WA": {
     "lat": 47.60621,
     "lng": -122.33207,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 780995
   },
   "Milwaukee, WI": {
     "lat": 43.0389,
     "lng": -87.90647,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 563531
   },
   "Stamford, CT": {
     "lat": 41.05343,
     "lng": -73.53873,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 128874
   },
   "Williston, VT": {
     "lat": 44.43755,
     "lng": -73.06818,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 8314
   },
   "Raleigh, NC": {
     "lat": 35.7721,
     "lng": -78.63861,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 482295
   },
   "Beit Hanan, Israel": {
     "lat": 31.9337581,
     "lng": 34.7740084,
-    "src": "nominatim"
+    "src": "nominatim",
+    "population": null
   },
   "North Oaks, MN": {
     "lat": 45.10274,
     "lng": -93.07911,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 4968
   },
   "Cranston, RI": {
     "lat": 41.77982,
     "lng": -71.43728,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 81073
   },
   "San Miguel de Tucuman, Argentina": {
     "lat": -26.81601,
     "lng": -65.21051,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 548866
   },
   "Torres Vedras, Portugal": {
     "lat": 39.09109,
     "lng": -9.2586,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 24443
   },
   "Louisville, CO": {
     "lat": 39.97776,
     "lng": -105.13193,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 20396
   },
   "Évora, Portugal": {
     "lat": 38.56587,
     "lng": -7.90405,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 53591
   },
   "Shawnee, KC": {
     "lat": 39.04167,
     "lng": -94.72024,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 65046
   },
   "Bremerton, WA": {
     "lat": 47.56732,
     "lng": -122.63264,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 39520
   },
   "Bergamo, Italy": {
     "lat": 45.69601,
     "lng": 9.66721,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 121200
   },
   "Phoenixville, PA": {
     "lat": 40.13038,
     "lng": -75.51491,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 16658
   },
   "Sacramento, CA": {
     "lat": 38.58157,
     "lng": -121.4944,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 524943
   },
   "Wellesley, MA": {
     "lat": 42.29649,
     "lng": -71.29256,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 27982
   },
   "Windsor, CT": {
     "lat": 41.8526,
     "lng": -72.6437,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 28778
   },
   "Maynard, MA": {
     "lat": 42.43343,
     "lng": -71.44951,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 10106
   },
   "Potomac, MD": {
     "lat": 39.01817,
     "lng": -77.20859,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 44965
   },
   "Burlington, VT": {
     "lat": 44.47588,
     "lng": -73.21207,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 42452
   },
   "Orlando, FL": {
     "lat": 28.53834,
     "lng": -81.37924,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 334854
   },
   "Norfolk, MA": {
     "lat": 42.11954,
     "lng": -71.32506,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 10386
   },
   "Toronto, Canada": {
     "lat": 43.70643,
     "lng": -79.39864,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 2794356
   },
   "Erin, Ontario": {
     "lat": 43.7729,
     "lng": -80.06436,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 11981
   },
   "Hingham, MA": {
     "lat": 42.24177,
     "lng": -70.88977,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 5650
   },
   "Chambly, Quebec": {
     "lat": 45.45008,
     "lng": -73.28246,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 22608
   },
   "Scarsdale, NY": {
     "lat": 41.0051,
     "lng": -73.78458,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 17885
   },
   "Doylestown, PA": {
     "lat": 40.31011,
     "lng": -75.12989,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 8301
   },
   "Nashua, NH": {
     "lat": 42.76537,
     "lng": -71.46757,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 87970
   },
   "Burlington, Ontario": {
     "lat": 43.38621,
     "lng": -79.83713,
-    "src": "geonames"
+    "src": "geonames",
+    "population": 186948
   }
 }

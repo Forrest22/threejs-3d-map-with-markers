@@ -3,6 +3,8 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { IcosphereGlobe } from './globe/IcosphereGlobe';
 import { decodeTerrain } from './globe/terrain';
 import { latLngToVec3 } from './lib/geo';
+import { formatRoute, parseRoute } from './lib/router';
+import type { Route } from './lib/router';
 import { HometownMarkers } from './markers/HometownMarkers';
 import { createRosterView } from './roster';
 import type { Player, PlayersData, RosterEntry, RosterView, TeamFilter } from './roster';
@@ -25,8 +27,11 @@ controls.dampingFactor = 0.08;
 // minDistance was 1.4 before the 3x relief exaggeration (IcosphereGlobe.ts);
 // with Everest now at +0.127 radius units, 1.4 would leave only ~0.27 above
 // the tallest peak — raised so orbiting near a mountain range can't clip the
-// near plane. maxDistance keeps the globe from being zoomed out to a speck.
-controls.minDistance = 1.55;
+// near plane. Lowered again to 1.45 to let FOCUS_DISTANCE (below) land
+// closer than the old 1.55 floor — still ~0.32 of clearance over the
+// tallest peak against a 0.1 near plane. maxDistance keeps the globe from
+// being zoomed out to a speck.
+controls.minDistance = 1.45;
 controls.maxDistance = 3.5;
 
 // ── Lighting ─────────────────────────────────────────────────────────────────
@@ -61,8 +66,16 @@ const SUN_OFFSET = new THREE.Quaternion().setFromEuler(
 // existing render loop (no separate rAF, no animation library). controls.target
 // stays at the origin throughout — correct for a globe: you orbit it, you
 // don't pan across it.
-const FOCUS_DISTANCE = 2.0;
+// The globe surface sits at radius 1.0, so this is altitude 1.0 above ground
+// — twice as close as the original 2.0 (altitude 1.0 -> 0.5), per feedback
+// that a fly-to landed too far out to read the selected marker's detail.
+const FOCUS_DISTANCE = 1.5;
 const FLIGHT_MS = 700;
+
+// Where the app opens by default (no deep link) — Vermont Green FC's home
+// city, so the globe doesn't just start on an arbitrary default orientation.
+const HOME_LAT = 44.4759;
+const HOME_LNG = -73.2121;
 
 interface Flight {
   fromDir: THREE.Vector3;
@@ -70,6 +83,9 @@ interface Flight {
   fromDist: number;
   toDist: number;
   start: number;
+  /** Per-flight duration — flyTo uses FLIGHT_MS, zoomBy uses the shorter
+   * ZOOM_FLIGHT_MS, so a zoom click doesn't feel as slow as a player fly-to. */
+  durationMs: number;
 }
 
 let flight: Flight | null = null;
@@ -87,20 +103,30 @@ function slerpDir(a: THREE.Vector3, b: THREE.Vector3, t: number): THREE.Vector3 
   return a.clone().applyQuaternion(partial);
 }
 
-function flyTo(lat: number, lng: number): void {
+/** `instant` skips the 700ms animation and sets the camera directly — used
+ * when opening a deep link, where flying in from the default start position
+ * would be a strange way to greet a link someone sent you. */
+function flyTo(lat: number, lng: number, instant = false): void {
+  if (instant) {
+    flight = null;
+    camera.position.copy(latLngToVec3(lat, lng, 1).multiplyScalar(FOCUS_DISTANCE));
+    controls.enabled = true;
+    return;
+  }
   flight = {
     fromDir: camera.position.clone().normalize(),
     toDir: latLngToVec3(lat, lng, 1),
     fromDist: camera.position.length(),
     toDist: FOCUS_DISTANCE,
     start: performance.now(),
+    durationMs: FLIGHT_MS,
   };
   controls.enabled = false;
 }
 
 function updateFlight(): void {
   if (!flight) return;
-  const t = Math.min(1, (performance.now() - flight.start) / FLIGHT_MS);
+  const t = Math.min(1, (performance.now() - flight.start) / flight.durationMs);
   const eased = easeInOutCubic(t);
   const dir = slerpDir(flight.fromDir, flight.toDir, eased);
   const dist = flight.fromDist + (flight.toDist - flight.fromDist) * eased;
@@ -111,13 +137,42 @@ function updateFlight(): void {
   }
 }
 
+// ── Zoom buttons ─────────────────────────────────────────────────────────────
+
+const zoomInBtn = document.getElementById('zoom-in')!;
+const zoomOutBtn = document.getElementById('zoom-out')!;
+
+// ~15% closer/farther per click — a discrete, predictable step rather than
+// a continuous drag, matching what a +/- button (as opposed to a slider or
+// scroll-wheel) implies.
+const ZOOM_STEP = 0.85;
+// Shorter than FLIGHT_MS's 700ms: a zoom click should feel responsive to
+// repeated clicking, but still eased rather than an instant jump.
+const ZOOM_FLIGHT_MS = 280;
+
+function zoomBy(factor: number): void {
+  // Reuses the same flight/updateFlight machinery as flyTo — direction
+  // unchanged (fromDir === toDir), only distance animates — so a zoom click
+  // eases the same way a player/cluster selection does, rather than
+  // inventing a second animation path. Picks up from wherever the camera
+  // currently is (mid-flight or not), so rapid clicking chains smoothly.
+  const dir = camera.position.clone().normalize();
+  const fromDist = camera.position.length();
+  const toDist = THREE.MathUtils.clamp(fromDist * factor, controls.minDistance, controls.maxDistance);
+  flight = { fromDir: dir, toDir: dir, fromDist, toDist, start: performance.now(), durationMs: ZOOM_FLIGHT_MS };
+  controls.enabled = false;
+}
+
+zoomInBtn.addEventListener('click', () => zoomBy(ZOOM_STEP));
+zoomOutBtn.addEventListener('click', () => zoomBy(1 / ZOOM_STEP));
+
 // ── Raycasting ───────────────────────────────────────────────────────────────
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 const globe = new IcosphereGlobe();
 const markers = new HometownMarkers();
-let markerMeshes: THREE.Mesh[] = [];
+let markerMeshes: THREE.Object3D[] = [];
 
 // Detect drag vs tap. Pointer events (not mouse events) so the same code path
 // handles touch — important now that OrbitControls also owns touch gestures
@@ -142,16 +197,26 @@ canvas.addEventListener('pointerup', (e) => {
   raycaster.setFromCamera(pointer, camera);
   const hits = raycaster.intersectObjects(markerMeshes);
 
-  const locationIndex = hits.length > 0 ? markers.getIndexOf(hits[0].object as THREE.Mesh) : null;
-  const rosterIndex =
-    locationIndex !== null && view
-      ? view.roster.findIndex((entry) => entry.locationIndex === locationIndex)
-      : -1;
+  const hitIndex = hits.length > 0 ? markers.getIndexOf(hits[0].object) : null;
 
-  if (rosterIndex >= 0) {
-    selectPlayer(rosterIndex);
+  if (hitIndex === null || !view) {
+    clearSelection(); // clicked empty space — deselect everything, not just one level
+    return;
+  }
+  const clusterIndex = hitIndex;
+  const cluster = view.clusters[clusterIndex];
+
+  if (cluster.locations.length === 1 && cluster.count === 1) {
+    // A single hometown with a single player — go straight to their card,
+    // same as clicking any other marker used to, rather than showing a
+    // pointless one-row cluster list.
+    const rosterIndex = view.roster.findIndex((entry) => entry.clusterIndex === clusterIndex);
+    if (rosterIndex >= 0) {
+      view.selectedClusterIndex = null; // a fresh top-level pick, not "opened from a cluster"
+      selectPlayer(rosterIndex);
+    }
   } else {
-    clearSelection();
+    selectCluster(clusterIndex);
   }
 });
 
@@ -169,35 +234,83 @@ let view: RosterView | null = null;
 // the roster is rebuilt, since indices from the old filter no longer apply.
 let lastSelectedIndex: number | null = null;
 
-/** Rebuild markers for a new (already-filtered) locations set and re-render
+/** Rebuild markers for a new (already-filtered) clusters set and re-render
  * the panel. The one place HometownMarkers.build() is called — everything
- * else only changes `view.selectedIndex` and re-renders. */
+ * else only changes `view.selectedIndex`/`view.selectedClusterIndex` and
+ * re-renders. */
 function setView(newView: RosterView): void {
   view = newView;
   lastSelectedIndex = null;
-  const markerGroup = markers.build(view.locations, (lat, lng) => globe.terrainRadiusAt(lat, lng));
+  const markerGroup = markers.build(view.clusters, (lat, lng) => globe.terrainRadiusAt(lat, lng));
   scene.add(markerGroup); // idempotent: build() always returns the same Group instance
   markerMeshes = markers.getMeshes();
   renderPanel();
 }
 
-function selectPlayer(i: number): void {
+/** Selects a player. Does not touch `view.selectedClusterIndex` — callers
+ * decide whether this pick "belongs to" a cluster (leave it set, so goBack
+ * returns to that cluster's list) or is a fresh top-level pick (clear it
+ * first). See the pointerup handler and the keyboard nav below for the two
+ * cases. */
+function selectPlayer(i: number, opts: { instant?: boolean } = {}): void {
   if (!view || view.roster.length === 0) return;
   const n = view.roster.length;
   const wrapped = ((i % n) + n) % n;
   view.selectedIndex = wrapped;
   lastSelectedIndex = wrapped;
   const entry = view.roster[wrapped];
-  markers.setSelected(entry.locationIndex);
-  flyTo(entry.location.lat, entry.location.lng);
+  markers.setSelected(entry.clusterIndex);
+  flyTo(entry.location.lat, entry.location.lng, opts.instant);
   renderPanel();
+  updateRoute();
 }
 
-function clearSelection(): void {
-  if (!view || view.selectedIndex === null) return;
-  markers.setSelected(null);
+/** Opens the cluster-list panel for a multi-hometown (or multi-player)
+ * marker, flying the camera to it the same way selectPlayer does for a
+ * single player. Static clustering doesn't split the marker apart on zoom
+ * (see lib/cluster.ts) — the flight is just to focus the marker, not to
+ * reveal anything new underneath it. */
+function selectCluster(clusterIndex: number, opts: { instant?: boolean } = {}): void {
+  if (!view || !view.clusters[clusterIndex]) return;
+  const cluster = view.clusters[clusterIndex];
+  view.selectedClusterIndex = clusterIndex;
   view.selectedIndex = null;
+  markers.setSelected(clusterIndex);
+  flyTo(cluster.lat, cluster.lng, opts.instant);
   renderPanel();
+  updateRoute();
+}
+
+/** Deselects everything at once, back to the full roster list — used when
+ * the user clicks empty space on the globe. See goBack() for the one-level-
+ * at-a-time version used by Escape and the panel's close/back controls. */
+function clearSelection(): void {
+  if (!view || (view.selectedIndex === null && view.selectedClusterIndex === null)) return;
+  view.selectedIndex = null;
+  view.selectedClusterIndex = null;
+  markers.setSelected(null);
+  renderPanel();
+  updateRoute();
+}
+
+/** Pops one level: a player's detail card returns to the cluster it was
+ * opened from (or the full list, if it wasn't opened from a cluster); a
+ * cluster list returns to the full list. */
+function goBack(): void {
+  if (!view) return;
+  if (view.selectedIndex !== null) {
+    view.selectedIndex = null;
+    markers.setSelected(view.selectedClusterIndex);
+    renderPanel();
+    updateRoute();
+    return;
+  }
+  if (view.selectedClusterIndex !== null) {
+    view.selectedClusterIndex = null;
+    markers.setSelected(null);
+    renderPanel();
+    updateRoute();
+  }
 }
 
 // ── Keyboard navigation ──────────────────────────────────────────────────────
@@ -210,15 +323,20 @@ window.addEventListener('keydown', (e) => {
     case 'ArrowRight':
     case 'ArrowDown':
       e.preventDefault();
+      // Arrow-stepping walks the whole filtered roster, ignoring cluster
+      // boundaries — so it also leaves any cluster-list context behind,
+      // rather than leaving goBack() pointed at a now-unrelated cluster.
+      if (view) view.selectedClusterIndex = null;
       selectPlayer(view && view.selectedIndex !== null ? view.selectedIndex + 1 : 0);
       break;
     case 'ArrowLeft':
     case 'ArrowUp':
       e.preventDefault();
+      if (view) view.selectedClusterIndex = null;
       selectPlayer(view && view.selectedIndex !== null ? view.selectedIndex - 1 : 0);
       break;
     case 'Escape':
-      clearSelection();
+      goBack();
       break;
   }
 });
@@ -229,12 +347,13 @@ const panelContent = document.getElementById('panel-content')!;
 const panelClose = document.getElementById('panel-close')!;
 const teamFilter = document.getElementById('team-filter') as HTMLSelectElement;
 
-panelClose.addEventListener('click', clearSelection);
+panelClose.addEventListener('click', goBack);
 
 teamFilter.addEventListener('change', () => {
   currentTeam = teamFilter.value as TeamFilter;
   if (!playersData) return;
   setView(createRosterView(playersData, currentTeam));
+  updateRoute();
 });
 
 // Single delegated listener for both list-mode rows and detail-mode nav
@@ -243,9 +362,17 @@ teamFilter.addEventListener('change', () => {
 panelContent.addEventListener('click', (e) => {
   const target = e.target as HTMLElement;
 
+  if (target.closest('[data-cluster-back]')) {
+    goBack();
+    return;
+  }
+
   const navBtn = target.closest<HTMLElement>('[data-nav]');
   if (navBtn && view) {
     const delta = navBtn.dataset.nav === 'next' ? 1 : -1;
+    // Same "leaves cluster context behind" rule as the arrow keys — see the
+    // keydown handler's comment.
+    view.selectedClusterIndex = null;
     selectPlayer((view.selectedIndex ?? 0) + delta);
     return;
   }
@@ -371,18 +498,140 @@ function renderDetail(current: RosterView, index: number): void {
   `;
 }
 
+/** Cluster-list mode: every player behind a merged marker, grouped by their
+ * real hometown (a marker can hold several — see lib/cluster.ts). Reuses
+ * rosterRow() so rows share styling and row-click behavior with the full
+ * list; each row's data-roster-index is still its index in the *full*
+ * roster, not the cluster's subset, so the existing delegated click handler
+ * needs no cluster-specific branch. */
+function renderCluster(current: RosterView, clusterIndex: number): void {
+  const cluster = current.clusters[clusterIndex];
+  panelClose.classList.remove('hidden');
+
+  const indexedEntries = current.roster
+    .map((entry, i) => ({ entry, i }))
+    .filter(({ entry }) => entry.clusterIndex === clusterIndex);
+
+  const groups = cluster.locations
+    .map((loc) => {
+      const rows = indexedEntries
+        .filter(({ entry }) => entry.location.hometown === loc.hometown)
+        .map(({ entry, i }) => rosterRow(entry, i))
+        .join('');
+      return `<tr class="cluster-group-label"><td colspan="5">${escapeHtml(loc.hometown)}</td></tr>${rows}`;
+    })
+    .join('');
+
+  panelContent.innerHTML = `
+    <button class="panel-back" type="button" data-cluster-back>&lsaquo; Back</button>
+    <div class="cluster-header">${escapeHtml(cluster.title)}</div>
+    <div class="panel-summary">
+      <strong>${cluster.count}</strong> player${cluster.count !== 1 ? 's' : ''} &middot;
+      <strong>${cluster.locations.length}</strong> hometown${cluster.locations.length !== 1 ? 's' : ''}
+    </div>
+    <table class="player-table">
+      <thead>
+        <tr><th></th><th>Name</th><th>#</th><th>Pos</th><th>Hometown</th></tr>
+      </thead>
+      <tbody>${groups}</tbody>
+    </table>
+  `;
+}
+
 function renderPanel(): void {
   if (!view) {
     panelContent.innerHTML = `<div class="panel-summary">Loading…</div>`;
     panelClose.classList.add('hidden');
     return;
   }
-  if (view.selectedIndex === null) {
-    renderList(view);
-  } else {
+  if (view.selectedIndex !== null) {
     renderDetail(view, view.selectedIndex);
+  } else if (view.selectedClusterIndex !== null) {
+    renderCluster(view, view.selectedClusterIndex);
+  } else {
+    renderList(view);
   }
 }
+
+// ── Routing ──────────────────────────────────────────────────────────────────
+//
+// Hash-based deep links to a player or a cluster — see lib/router.ts for why
+// hash (not pushState) and for the parse/format functions themselves. Two
+// entry points: applyRoute() turns a parsed Route into view/selection state
+// (used on load and on browser back/forward), and updateRoute() is the
+// reverse, writing the hash after any selection change made from inside the
+// page (marker click, row click, team filter, Escape...).
+//
+// lastHash guards against the loop a naive version of this would have: the
+// hashchange event fires (async) after location.hash is set, so a plain
+// "just re-entered" flag would already be false by the time it fires.
+// Comparing against the exact hash we last wrote works regardless of timing.
+let lastHash = '';
+
+function currentRoute(): Route {
+  if (!view) return { mode: 'list', team: currentTeam };
+  if (view.selectedIndex !== null) {
+    return { mode: 'player', slug: view.roster[view.selectedIndex].slug };
+  }
+  if (view.selectedClusterIndex !== null) {
+    return { mode: 'area', slug: view.clusters[view.selectedClusterIndex].slug };
+  }
+  return { mode: 'list', team: currentTeam };
+}
+
+function updateRoute(): void {
+  const hash = formatRoute(currentRoute());
+  if (hash === lastHash) return;
+  lastHash = hash;
+  location.hash = hash;
+}
+
+/** Applies a parsed Route to app state. `instant` skips flyTo's animation —
+ * used on the very first load, where a deep-linked player should just
+ * already be centered, not fly in from HOME_LAT/HOME_LNG. */
+function applyRoute(route: Route, opts: { instant?: boolean } = {}): void {
+  if (!playersData) return;
+
+  if (route.mode === 'list') {
+    currentTeam = route.team;
+    teamFilter.value = route.team;
+    setView(createRosterView(playersData, currentTeam));
+    if (opts.instant) flyTo(HOME_LAT, HOME_LNG, true);
+    updateRoute();
+    return;
+  }
+
+  // Area/player routes don't encode a team — always resolve against the
+  // unfiltered roster, so a shared link can never open on a filter that
+  // hides its own subject.
+  currentTeam = 'all';
+  teamFilter.value = 'all';
+  setView(createRosterView(playersData, 'all'));
+
+  if (route.mode === 'area') {
+    const clusterIndex = view!.clusters.findIndex((c) => c.slug === route.slug);
+    if (clusterIndex >= 0) {
+      selectCluster(clusterIndex, opts);
+      return;
+    }
+  } else {
+    const rosterIndex = view!.roster.findIndex((e) => e.slug === route.slug);
+    if (rosterIndex >= 0) {
+      selectPlayer(rosterIndex, opts);
+      return;
+    }
+  }
+  // Unknown slug (stale/mistyped link) — fall back to the home view rather
+  // than showing a broken selection.
+  if (opts.instant) flyTo(HOME_LAT, HOME_LNG, true);
+  updateRoute();
+}
+
+window.addEventListener('hashchange', () => {
+  if (location.hash === lastHash) return; // our own write, already applied
+  lastHash = location.hash;
+  applyRoute(parseRoute(location.hash));
+});
 
 // ── Load data + build scene ───────────────────────────────────────────────────
 
@@ -396,7 +645,8 @@ async function init() {
   const terrain = decodeTerrain(terrainBuffer);
   scene.add(globe.build(terrain));
 
-  setView(createRosterView(playersData, currentTeam));
+  lastHash = location.hash;
+  applyRoute(parseRoute(location.hash), { instant: true });
 }
 
 init().catch(console.error);
