@@ -1,5 +1,5 @@
-from .build_world import build
-from .build_elevation import build as build_elevation
+"""Entry point for `python3 -m worldgen` — builds web/public/globe-terrain.bin."""
+
+from .build_terrain import build
 
 build()
-build_elevation()

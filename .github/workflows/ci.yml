@@ -44,3 +44,37 @@ jobs:
         working-directory: web
       - run: npm audit --audit-level=high
         working-directory: web
+
+  test-js:
+    name: JS tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      # icosphere.test.ts's golden checksums are the cross-language parity check
+      # against tests/test_icosphere.py — see CLAUDE.md's data contract section.
+      - run: npm run test
+        working-directory: web
+
+  lint-js:
+    name: JS lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm run typecheck
+        working-directory: web
+      - run: npm run lint
+        working-directory: web

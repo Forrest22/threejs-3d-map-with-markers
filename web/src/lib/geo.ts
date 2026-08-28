@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 
 export const GLOBE_RADIUS = 1.0;
-export const OCEAN_RADIUS = 0.95;
 
 export function latLngToVec3(lat: number, lng: number, radius: number): THREE.Vector3 {
   const phi = (90 - lat) * (Math.PI / 180);

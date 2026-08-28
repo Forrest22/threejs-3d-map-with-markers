@@ -154,11 +154,69 @@ body {
   border-bottom: none;
 }
 
+/* List mode: a plain table, deliberately no photos — the source data's
+   photos are inconsistent (some real, some the club logo used as a
+   placeholder), so the table sidesteps that rather than showing it. */
+.player-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.player-table th {
+  text-align: left;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--vg-cream);
+  opacity: 0.5;
+  padding: 0 8px 6px;
+  border-bottom: 1px solid rgba(254, 248, 235, 0.15);
+}
+
+.player-table td {
+  padding: 7px 8px;
+  color: var(--vg-cream);
+  border-bottom: 1px solid rgba(254, 248, 235, 0.06);
+}
+
+.player-row {
+  cursor: pointer;
+}
+
+.player-row:hover {
+  background: rgba(254, 248, 235, 0.05);
+}
+
+.player-row.is-selected {
+  background: rgba(252, 226, 0, 0.08);
+}
+
+.player-team-badge {
+  width: 1em;
+  font-weight: 700;
+  color: var(--vg-green);
+  opacity: 0.8;
+}
+
+.player-nav-btn:focus-visible {
+  outline: 2px solid var(--vg-green);
+  outline-offset: -2px;
+}
+
+/* A background-image div, not an <img> — an <img> briefly renders its `alt`
+   text at full unstyled size while a fresh src loads (visible every time you
+   navigate to a new player, since each one's photo is a different URL). A
+   CSS background has no such fallback state to flash: it just stays this
+   background-color until the image is ready. */
 .player-photo {
   width: 56px;
   height: 56px;
   border-radius: 8px;
-  object-fit: cover;
+  background-color: rgba(254, 248, 235, 0.06);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   flex-shrink: 0;
 }
 
@@ -199,6 +257,59 @@ body {
   font-size: 11px;
   color: var(--vg-cream);
   opacity: 0.45;
+}
+
+.player-hometown {
+  font-size: 11px;
+  color: var(--vg-cream);
+  opacity: 0.6;
+}
+
+.player-team {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--vg-forest);
+  background: var(--vg-green);
+  border-radius: 4px;
+  padding: 2px 6px;
+  width: fit-content;
+}
+
+.player-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(254, 248, 235, 0.08);
+}
+
+.player-nav-btn {
+  background: rgba(254, 248, 235, 0.06);
+  border: 1px solid rgba(254, 248, 235, 0.15);
+  border-radius: 8px;
+  color: var(--vg-cream);
+  font-size: 18px;
+  line-height: 1;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+}
+
+.player-nav-btn:hover {
+  border-color: var(--vg-green);
+}
+
+.player-counter {
+  font-size: 12px;
+  color: var(--vg-cream);
+  opacity: 0.6;
+  min-width: 48px;
+  text-align: center;
 }
 
 .panel-footer {

@@ -4,17 +4,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-`maptonav` scrapes a player roster table (Name, Number, Position, Hometown, College) from a
-URL and renders the players on an exaggerated low-poly **3D globe** (three.js), with a big
-red marker at each player's **hometown**. Clicking a marker opens a panel with that player's
-stats and photo (when available).
+`threejs-3d-map-with-markers` scrapes a player roster table (Name, Number, Position, Hometown,
+College) from a URL and renders the players on an exaggerated low-poly **3D globe** (three.js),
+with a low-poly gold spike marker at each player's **hometown**. Clicking a marker opens a panel
+with that player's stats and photo (when available).
 
 ## Architecture: two pipelines, one static site
 
 The design is split by lifecycle. Understand this before changing things:
 
-- **`worldgen/` (Python) — built once.** Turns Natural Earth land/country GeoJSON into a
-  simplified, low-poly `web/public/world.geojson`. Expensive, static, rarely re-run.
+- **`worldgen/` (Python) — built once.** Bakes a shared low-poly **icosphere** mesh (identical
+  vertex order to `web/src/globe/icosphere.ts` — see below) with real per-vertex elevation and
+  bathymetry (ETOPO5) and a land/ocean flag (Natural Earth 110m polygons) into
+  `web/public/globe-terrain.bin`. Expensive, static, rarely re-run.
 - **`pipeline/` (Python) — re-runnable.** scrape → geocode → aggregate → writes
   `web/public/players.json`. Run every time the roster changes. Must stay cheap and offline.
 - **`web/` (TypeScript + three.js, Vite) — pure static site.** Loads the two data files and
@@ -36,8 +38,17 @@ roster be refreshed independently.
 - **Multiple players can share a hometown.** Data is aggregated into one `location` with a
   `count` and a `players[]` list; the renderer reflects this in one marker.
 - **The globe builder is pluggable** (`web/src/globe/GlobeBuilder` interface, default
-  `ExtrudedPolygonGlobe`). Alternative styles (elevation terrain, stylized continents) can
-  be added without touching markers or the scene.
+  `IcosphereGlobe`). Alternative styles can be added without touching markers or the scene.
+- **The icosphere mesh generator must match bit-for-bit between `worldgen/icosphere.py` and
+  `web/src/globe/icosphere.ts`.** A vertex's index in the baked file is only meaningful if both
+  sides construct the exact same mesh in the exact same order — enforced by an `order_checksum`
+  in `globe-terrain.bin`'s header, recomputed and checked at load time (`web/src/globe/terrain.ts`),
+  and pinned by matching golden-checksum tests on both sides
+  (`tests/test_icosphere.py` / `web/src/globe/icosphere.test.ts`). See `worldgen/icosphere.py`'s
+  module docstring for why the construction avoids the reference implementation's recursive-
+  midpoint approach (float-keyed caches don't port bit-for-bit across languages) and avoids all
+  transcendental functions (`sin`/`cos`/`acos`/`atan2`/`slerp` are not guaranteed correctly-rounded
+  across runtimes).
 
 ## Setup
 
@@ -55,10 +66,10 @@ Always use `python3` (not `python`) and activate the venv before running pipelin
 # activate venv first
 source .venv/bin/activate
 
-# one-time: build the low-poly world asset (also bakes web/public/elevation.json —
-# a lookup grid sourced from data/geonames/cities1000.txt's dem column, no new
-# download or dependency — see worldgen/build_elevation.py)
-python3 -m worldgen.build_world         # → web/public/world.geojson
+# one-time: build the icosphere terrain asset. Downloads and caches Natural Earth
+# 110m land polygons (land mask) and ETOPO5 (elevation + bathymetry) into
+# worldgen/sources/ (gitignored) on first run — see worldgen/sources.py.
+python3 -m worldgen                     # → web/public/globe-terrain.bin
 
 # re-runnable: refresh roster data (the common loop)
 python3 -m pipeline --url <ROSTER_URL>  # → web/public/players.json
@@ -88,6 +99,30 @@ npm run build                           # static bundle → web/dist (what GitHu
 on the frontend; `photo_url` is a remote URL scraped from the source page's name-cell `<img>`, when
 present. `sources` only appears when a run has more than one source page (see below); otherwise
 `source_url` alone is authoritative.
+
+## Data contract (`web/public/globe-terrain.bin`)
+
+Binary, little-endian throughout. Written by `worldgen/build_terrain.py`, read by
+`web/src/globe/terrain.ts`.
+
+| offset | size | type | field |
+|---|---|---|---|
+| 0 | 4 | char[4] | magic `"ICOT"` |
+| 4 | 2 | uint16 | `format_version` (currently 1) |
+| 6 | 2 | uint16 | `level` — icosphere subdivision level (6 today: 40,962 vertices) |
+| 8 | 4 | uint32 | `vertex_count` |
+| 12 | 4 | uint32 | `order_checksum` — see the invariant above |
+| 16 | 2+2 | int16×2 | `elev_min_m`, `elev_max_m` (informational) |
+| 20 | 4 | uint32 | reserved |
+| 24 | 2×N | int16[] | elevation in metres, one per vertex, icosphere vertex-index order |
+| 24+2N | N | uint8[] | land flag (1 = land, 0 = ocean), same order |
+
+Elevation is real terrain relief (ETOPO5, land and bathymetry — area-averaged per vertex, peak-
+biased on land to recover some of what averaging flattens), not the old city-DEM lookup. The land
+flag and elevation are reconciled at bake time — every land vertex is floored to at least +10m and
+every ocean vertex ceilinged to at most −10m — so the renderer's "face gets the color of its
+highest vertex" rule (`web/src/globe/colorRamp.ts`) produces crisp coastlines for free, with no
+separate coastal branch.
 
 ## Scrape source notes
 

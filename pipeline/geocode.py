@@ -60,7 +60,8 @@ class Geocoder:
     """
 
     def __init__(self, contact_email: str = ""):
-        self._user_agent = f"maptonav/1.0 ({contact_email})" if contact_email else "maptonav/1.0"
+        base_agent = "threejs-3d-map-with-markers/1.0"
+        self._user_agent = f"{base_agent} ({contact_email})" if contact_email else base_agent
         # Cache stores either (lat, lng, src) tuples for resolved entries,
         # or None for hometowns fully exhausted (tried Nominatim and failed).
         # Unresolved-offline-only are NOT stored as None — they stay absent

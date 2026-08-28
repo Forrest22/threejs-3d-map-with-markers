@@ -1,1 +1,1 @@
-"""Build-once generator for the low-poly world asset (web/public/world.geojson)."""
+"""Build-once generator for the icosphere terrain asset (web/public/globe-terrain.bin)."""

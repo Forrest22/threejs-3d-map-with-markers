@@ -18,7 +18,9 @@ def scrape(url: str, timeout: int = 30) -> list[dict]:
 
     Each dict has keys: name, number, position, hometown, college, photo_url (str | None).
     """
-    resp = requests.get(url, timeout=timeout, headers={"User-Agent": "maptonav/1.0"})
+    resp = requests.get(
+        url, timeout=timeout, headers={"User-Agent": "threejs-3d-map-with-markers/1.0"}
+    )
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "html.parser")
 
